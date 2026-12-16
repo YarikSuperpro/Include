@@ -2,7 +2,7 @@
 	<Meta name="ExplicitAutoJoints">true</Meta>
 	<External>null</External>
 	<External>nil</External>
-	<Item class="Script" referent="RBX350FFCDA222343D7999F4C975CE0A033">
+	<Item class="Script" referent="RBXD4780B7D66C9459FBF618372DC7D6652">
 		<Properties>
 			<ProtectedString name="Source"><![CDATA[--!strict
 --!optimize 2
@@ -26,6 +26,63 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 
 local temp = game:GetService("RunService")
 if not temp:IsEdit() then return end
+if _G.Include then
+	warn("[Include] Another Include instance is already running.",script)
+	return
+end
+
+type Request = {
+	position: {
+		line: number,
+		character: number
+	},
+	textDocument: {
+		document: ScriptDocument?,
+		script: LuaSourceContainer?
+	}
+}
+type Response = {
+	items:{item}
+}
+type item = {
+	label: string, --The label
+	kind: Enum.CompletionItemKind?,
+	tags: {Enum.CompletionItemTag}?,
+	detail: string?,
+	documentation: {
+		value: string,
+	}?,
+	overloads: number?,
+	learnMoreLink: string?,
+	codeSample: string?,
+	preselect: boolean?,
+	textEdit:textEdit
+}
+type line_sequence = {line: number,character: number}
+type start_end = {start:line_sequence;["end"]:line_sequence}
+type textEdit = {
+	newText: string,
+	insert: start_end,
+	replace: start_end,
+}?
+local ScriptEditorService = game:GetService("ScriptEditorService")
+local Plugin_Unloading = plugin.Unloading
+local Once = Plugin_Unloading.Once::index<RBXScriptSignal,"Once">
+local AutoCompletionCallback:((Request,Response)->Response)?=nil
+do
+	local success,reason=pcall(ScriptEditorService.RegisterAutocompleteCallback,ScriptEditorService,"#Include_YS",5,function(request:Request,response:Response):Response
+		local callback=AutoCompletionCallback
+		return if callback then callback(request,response) else response
+	end)
+	if not success then
+		warn("[Include] Autocomplete registration failed: "..tostring(reason),script)
+		return
+	end
+	Once(Plugin_Unloading,function():()
+		AutoCompletionCallback=nil
+		ScriptEditorService:DeregisterAutocompleteCallback("#Include_YS")
+	end)
+end
 local toolbar = plugin:CreateToolbar("Include")
 local button = toolbar:CreateButton("Include_OpenUI_Plugin","#Include","rbxassetid://81828355427665","Open UI")
 
@@ -39,7 +96,6 @@ type LibraryEntry={Title:string,Code:string}
 type JSON_Export={Path:string,Analysis:boolean,AutoSave:boolean,VolumeEnabled:boolean,SoundVolumeMult:number,SaveDelay:number,Headers:{LibraryEntry},Functions:{LibraryEntry},AutoCompleters:{LibraryEntry},Linters:{LibraryEntry}}
 
 local HttpService = game:GetService("HttpService")
-local ScriptEditorService = game:GetService("ScriptEditorService")
 local Selection = game:GetService("Selection")
 local StudioService = game:GetService("StudioService")
 --local ChangeHistoryService = game:GetService("ChangeHistoryService")
@@ -56,7 +112,6 @@ local Color3_Black = Color3.new()--0,0,0
 local Color3_Red = Color3.new(1)--1,0,0
 local UDim2_one = UDim2.fromScale(1,1)
 local UDim2_50 = UDim2.fromOffset(50,50)
-local UDim2_Half = UDim2.fromScale(0.5,0.5)
 local Vector2_Half = Vector2.new(0.5,0.5)
 local Vector2_50 = Vector2.new(50,50)
 
@@ -71,7 +126,6 @@ local Vector2_Half_One = Vector2.new(0.5,1)
 
 
 
-local RegisterAutocompleteCallback = ScriptEditorService.RegisterAutocompleteCallback
 
 local RegisterScriptAnalysisCallback = ScriptEditorService.RegisterScriptAnalysisCallback
 local DeregisterScriptAnalysisCallback = ScriptEditorService.DeregisterScriptAnalysisCallback
@@ -82,11 +136,8 @@ local CreatePluginAction = plugin.CreatePluginAction
 --local TryBeginRecording = ChangeHistoryService.TryBeginRecording
 local IsDescendantOf=plugin.IsDescendantOf
 local IsA = plugin.IsA
-local PromptSaveSelectionAsync = plugin.PromptSaveSelectionAsync
 local GetPropertyChangedSignal = plugin.GetPropertyChangedSignal
-local Plugin_Unloading = plugin.Unloading
 local Connect = Plugin_Unloading.Connect::index<RBXScriptSignal,"Connect">
-local Once = Plugin_Unloading.Once::index<RBXScriptSignal,"Once">
 local UpdateSourceAsync = ScriptEditorService.UpdateSourceAsync
 
 local GetScriptDocuments=ScriptEditorService.GetScriptDocuments
@@ -133,108 +184,6 @@ if UserName==0 then UserName="Unknown" else
 	local try,ret = pcall(GetNameFromUserIdAsync,Players,UserName::number)
 	if not try then UserName="Failed to load" else UserName=ret end
 end
-
-local ScriptFailLoad_Connection = Connect(game:GetService("ScriptContext").Error,function(message:string,stackTrace:string,script1:LuaSourceContainer):()
-
-	if script1~=script then return end
-	warn("[Include]: Data integrity compromised. Would you like to reset data?")
-	local OutlineColor = Color3.new(0.275,0.498,0.698)
-	local SequenceColor_Cache = ColorSequence.new(Color3.new(0.847,0.91,0.984),Color3.new(0.616,0.788,0.957))
-
-
-	local ErrorFrame = Instance.new("Frame") do
-		ErrorFrame.BackgroundColor3=Color3_White
-		ErrorFrame.BorderSizePixel=0
-		ErrorFrame.Size=UDim2_one
-	end
-	--[Children] {
-	local ErrorImage = Instance.new("ImageLabel") do
-		ErrorImage.AnchorPoint=Vector2_Half
-		ErrorImage.BackgroundTransparency=1
-		ErrorImage.Image="rbxassetid://101266206703626"
-		ErrorImage.Position=UDim2_Half
-		ErrorImage.Size=UDim2_Half
-		ErrorImage.ZIndex=2
-		ErrorImage.Parent=ErrorFrame
-	end
-	Instance.new("UIAspectRatioConstraint",ErrorImage)
-	local ResetButton = Instance.new("TextButton") do
-		ResetButton.AnchorPoint=Vector2.new(0.5,1)
-		ResetButton.BackgroundColor3=Color3_White
-		ResetButton.BorderSizePixel=0
-		ResetButton.FontFace=Font_
-		ResetButton.Position=UDim2.new(0.5,0,1,-10)
-		ResetButton.Size=UDim2.fromScale(0.2,0.2)
-		ResetButton.Text="Reset"
-		ResetButton.TextColor3=OutlineColor
-		ResetButton.TextScaled=true
-		ResetButton.ZIndex=2
-		ResetButton.Parent=ErrorFrame
-	end
-	--[Children] {
-	local UIGradient = Instance.new("UIGradient") do
-		UIGradient.Color=SequenceColor_Cache
-		UIGradient.Rotation=-90
-		UIGradient.Parent=ResetButton
-	end
-	local UICorner = Instance.new("UICorner") do
-		UICorner.CornerRadius=UDim.new(0.2,0)
-		UICorner.Parent=ResetButton
-	end
-	local UIStroke = Instance.new("UIStroke") do
-		UIStroke.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
-		UIStroke.Color=OutlineColor
-		UIStroke.Thickness=5
-		UIStroke.Parent=ResetButton
-	end
-	--}
-	local UIGradient_1 = Instance.new("UIGradient") do
-		UIGradient_1.Color=SequenceColor_Cache
-		UIGradient_1.Rotation=90
-		UIGradient_1.Parent=ErrorFrame
-	end
-	local TextLabel = Instance.new("TextLabel") do
-		TextLabel.AnchorPoint=Vector2.new(0.5,0)
-		TextLabel.BackgroundTransparency=1
-		TextLabel.FontFace=Font_
-		TextLabel.Position=UDim2.new(0.5,0,0,15)
-		TextLabel.Size=UDim2.fromScale(1,0.2)
-		TextLabel.Text="Would you like to reset data?"
-		TextLabel.TextColor3=OutlineColor
-		TextLabel.TextScaled=true
-		TextLabel.ZIndex=2
-		TextLabel.Parent=ErrorFrame
-	end
-	--}
-	local CancelButton = Instance.new("ImageButton") do
-		CancelButton.AnchorPoint=Vector2.xAxis
-		CancelButton.BackgroundTransparency=1
-		CancelButton.Position=UDim2.fromScale(1,0)
-		CancelButton.Size=UDim2_50
-		CancelButton.Image="rbxassetid://90311334043956"
-		CancelButton.ZIndex=2
-		CancelButton.Parent=ErrorFrame
-	end
-	Once(CancelButton.MouseButton1Click,function():()
-		Destroy(ErrorFrame)
-	end)
-
-	Once(ResetButton.MouseButton1Click,function():()
-		Destroy(ErrorFrame)
-		local x = Instance.new("ImageLabel") do
-			x.Size=UDim2_one
-			x.Image="rbxassetid://90311334043956"
-			x.BackgroundTransparency=1
-			x.ZIndex=-11
-			x.Parent=Widget
-		end
-		SetSetting(plugin,"Include_Plugin_YS",nil)
-		warn("[Include]: Restart required.")
-	end)
-
-	ErrorFrame.Parent=Widget
-end)
-
 
 local Studio = ((settings::any)()).Studio::Studio
 local StudioTheme = Studio.Theme::StudioTheme
@@ -425,7 +374,7 @@ local ReadBinaryLibrary = function(data:string|buffer):(buffer,number,number,num
 end
 
 --#header<IncludeAPISource>
---[====[local __Include:{RegisterHeader:(name:string,source:string)->();RegisterMacroFunction:(name:string,source:string)->();RegisterAutoCompleter:(name:string,source:string)->();RegisterLinter:(name:string,source:string)->();GetHeader:(name:string)->string?;GetMacroFunction:(name:string)->string?;GetAutoCompleter:(name:string)->string?;GetLinter:(name:string)->string?;ListHeaders:()->{string};ListMacroFunctions:()->{string};ListAutoCompleters:()->{string};ListLinters:()->{string};DeleteHeader:(name:string)->boolean;DeleteMacroFunction:(name:string)->boolean;DeleteAutoCompleter:(name:string)->boolean;DeleteLinter:(name:string)->boolean;Update:(script:LuaSourceContainer)->boolean;UpdateAll:()->(number,number);UpdatePath:()->(number,number);SetPath:(path:string)->boolean;Load:((data:string|LuaSourceContainer)->boolean)&((data:string|LuaSourceContainer,merge:boolean,skipConflicts:boolean?)->boolean);ExportBinary:(promptSave:boolean?)->string;ExportJSON:(promptSave:boolean?)->string;Save:()->();PromptEraseData:()->()}=_G.Include;if not __Include then local T:{thread}=_G.IncludeWait;if not T then T={};_G.IncludeWait=T end;table.insert(T,coroutine.running());coroutine.yield();__Include=_G.Include::typeof(__Include) end]====]
+--[====[local __Include:{RegisterHeader:(name:string,source:string)->();RegisterMacroFunction:(name:string,source:string)->();RegisterAutoCompleter:(name:string,source:string)->();RegisterLinter:(name:string,source:string)->();GetHeader:(name:string)->string?;GetMacroFunction:(name:string)->string?;GetAutoCompleter:(name:string)->string?;GetLinter:(name:string)->string?;ListHeaders:()->{string};ListMacroFunctions:()->{string};ListAutoCompleters:()->{string};ListLinters:()->{string};DeleteHeader:(name:string)->boolean;DeleteMacroFunction:(name:string)->boolean;DeleteAutoCompleter:(name:string)->boolean;DeleteLinter:(name:string)->boolean;Update:(script:LuaSourceContainer)->boolean;UpdateAll:()->(number,number);UpdatePath:()->(number,number);SetPath:(path:string)->boolean;Load:((data:string|LuaSourceContainer)->boolean)&((data:string|LuaSourceContainer,merge:boolean,skipConflicts:boolean?)->boolean);ExportBinary:(selectEditor:boolean?)->string;ExportJSON:(selectEditor:boolean?)->string;Save:()->();PromptEraseData:()->()}=_G.Include;if not __Include then local T:{thread}=_G.IncludeWait;if not T then T={};_G.IncludeWait=T end;table.insert(T,coroutine.running());coroutine.yield();__Include=_G.Include::typeof(__Include) end]====]
 
 --#def_func<BuildDefaultYSHD>(mode,_,headers)
 --[====[
@@ -442,7 +391,7 @@ return 'buffer.fromstring("'..string.gsub(data,'[%z\001-\031\127-\255\\"]',funct
 end)..'")'
 ]====]
 
-local DefaultYSHD=--[[#func<BuildDefaultYSHD>()]]buffer.fromstring("YSHD\001\014\002\007\003\255\129\000\193!\000\000\000\004Test--[[Hello im a test header]]\193\212\004\000\000\010IncludeAPIlocal __Include:{RegisterHeader:(name:string,source:string)->();RegisterMacroFunction:(name:string,source:string)->();RegisterAutoCompleter:(name:string,source:string)->();RegisterLinter:(name:string,source:string)->();GetHeader:(name:string)->string?;GetMacroFunction:(name:string)->string?;GetAutoCompleter:(name:string)->string?;GetLinter:(name:string)->string?;ListHeaders:()->{string};ListMacroFunctions:()->{string};ListAutoCompleters:()->{string};ListLinters:()->{string};DeleteHeader:(name:string)->boolean;DeleteMacroFunction:(name:string)->boolean;DeleteAutoCompleter:(name:string)->boolean;DeleteLinter:(name:string)->boolean;Update:(script:LuaSourceContainer)->boolean;UpdateAll:()->(number,number);UpdatePath:()->(number,number);SetPath:(path:string)->boolean;Load:((data:string|LuaSourceContainer)->boolean)&((data:string|LuaSourceContainer,merge:boolean,skipConflicts:boolean?)->boolean);ExportBinary:(promptSave:boolean?)->string;ExportJSON:(promptSave:boolean?)->string;Save:()->();PromptEraseData:()->()}=_G.Include;if not __Include then local T:{thread}=_G.IncludeWait;if not T then T={};_G.IncludeWait=T end;table.insert(T,coroutine.running());coroutine.yield();__Include=_G.Include::typeof(__Include) end")--[[\func]]
+local DefaultYSHD=--[[#func<BuildDefaultYSHD>()]]buffer.fromstring("YSHD\001\014\002\007\003\255\129\000\193!\000\000\000\004Test--[[Hello im a test header]]\193\216\004\000\000\010IncludeAPIlocal __Include:{RegisterHeader:(name:string,source:string)->();RegisterMacroFunction:(name:string,source:string)->();RegisterAutoCompleter:(name:string,source:string)->();RegisterLinter:(name:string,source:string)->();GetHeader:(name:string)->string?;GetMacroFunction:(name:string)->string?;GetAutoCompleter:(name:string)->string?;GetLinter:(name:string)->string?;ListHeaders:()->{string};ListMacroFunctions:()->{string};ListAutoCompleters:()->{string};ListLinters:()->{string};DeleteHeader:(name:string)->boolean;DeleteMacroFunction:(name:string)->boolean;DeleteAutoCompleter:(name:string)->boolean;DeleteLinter:(name:string)->boolean;Update:(script:LuaSourceContainer)->boolean;UpdateAll:()->(number,number);UpdatePath:()->(number,number);SetPath:(path:string)->boolean;Load:((data:string|LuaSourceContainer)->boolean)&((data:string|LuaSourceContainer,merge:boolean,skipConflicts:boolean?)->boolean);ExportBinary:(selectEditor:boolean?)->string;ExportJSON:(selectEditor:boolean?)->string;Save:()->();PromptEraseData:()->()}=_G.Include;if not __Include then local T:{thread}=_G.IncludeWait;if not T then T={};_G.IncludeWait=T end;table.insert(T,coroutine.running());coroutine.yield();__Include=_G.Include::typeof(__Include) end")--[[\func]]
 
 local Action_SyncHeaders = CreatePluginAction(plugin,"Include_YS_SyncHeaders","Sync Headers","Sync button keybind.","rbxassetid://93518966918582",true)
 local Action_UpdateHeader = CreatePluginAction(plugin,"Include_YS_UpdateHeader","Update Header","Paste Code button keybind.","rbxassetid://78809717013912",true)
@@ -563,6 +512,7 @@ end
 
 
 local LoadedYSHD:buffer
+local CanSaveSettings:boolean
 local SaveDelay:number
 local AutoSave:boolean
 local ScriptAnalisis_bool:boolean
@@ -571,9 +521,11 @@ local Path_String:string
 local SoundVolumeMult:number
 do
 	local savedData=plugin:GetSetting("Include_Plugin_YS")
-	local success,buff,delay,flags,volume,syncPath=pcall(ReadBinaryLibrary,if type(savedData)=="string" then savedData else DefaultYSHD)
-	if not success then
-		warn("[Include] Saved data could not be loaded: "..tostring(buff))
+	local success,buff,delay,flags,volume,syncPath=pcall(ReadBinaryLibrary,if savedData==nil or type(savedData)~="string" then DefaultYSHD else savedData)
+	CanSaveSettings=success and (savedData==nil or type(savedData)=="string")
+	if not CanSaveSettings then
+		local reason=if success then "Saved library is not text" else tostring(buff)
+		warn("[Include] Saved library retained. Settings writes are paused until a successful Replace import or confirmed reset. Load error: "..reason,script)
 		buff,delay,flags,volume,syncPath=ReadBinaryLibrary(DefaultYSHD)
 	end
 	LoadedYSHD=buff
@@ -1573,7 +1525,7 @@ do
 	end
 	--\func
 end
-if not LibraryLower[1]["includeapi"] then RegisterHeader("IncludeAPI",--[[#func<BuildDefaultYSHD>(api)]]buffer.readstring(DefaultYSHD,66,1225)--[[\func]]) end
+if not LibraryLower[1]["includeapi"] then RegisterHeader("IncludeAPI",--[[#func<BuildDefaultYSHD>(api)]]buffer.readstring(DefaultYSHD,66,1229)--[[\func]]) end
 RefreshLibrary()
 
 --Headers_List
@@ -1900,7 +1852,7 @@ Connect(Export.MouseButton1Click,function():()
 
 	local Font_ = Font_
 	local IsBinaryFormat = true
-	local PromptSave = false
+	local SelectExport = false
 	local CompressionLvl = 22
 
 	local Window,Bar = CreateWindow("Include: Export Data")
@@ -1958,7 +1910,7 @@ Connect(Export.MouseButton1Click,function():()
 		temp.FontFace=Font_
 		temp.Position=UDim2_new_1_i66_0__966_0
 		temp.Size=UDim2_fromScale_0_19__0_344
-		temp.Text="Save"
+		temp.Text="Select"
 		temp.TextColor3=Color3_Black
 		temp.TextSize=40
 		temp.TextTruncate=Enum.TextTruncate.SplitWord
@@ -1977,9 +1929,8 @@ Connect(Export.MouseButton1Click,function():()
 	end
 
 	Connect(Save_Button.MouseButton1Click,function():()
-		local _PromptSave = not PromptSave
-		PromptSave=_PromptSave
-		if _PromptSave then
+		SelectExport=not SelectExport
+		if SelectExport then
 			Save_Button.Image="rbxassetid://131950065573162"
 			return
 		end
@@ -2169,7 +2120,7 @@ Connect(Export.MouseButton1Click,function():()
 	Connect(Ok.MouseButton1Click,function():()
 		Destroy(Bar)
 		PlaySound("rbxassetid://105989164103918",2)
-		ExportLibrary(IsBinaryFormat,PromptSave,CompressionLvl,true)
+		ExportLibrary(IsBinaryFormat,SelectExport,CompressionLvl,true)
 	end)
 end)
 
@@ -3222,42 +3173,8 @@ Connect(path.FocusLost,function():()
 	end
 end)
 
-type Request = {
-	position: {
-		line: number,
-		character: number
-	},
-	textDocument: {
-		document: ScriptDocument?,
-		script: LuaSourceContainer?
-	}
-}
-type Response = {
-	items:{item}
-}
-type item = {
-	label: string, --The label
-	kind: Enum.CompletionItemKind?,
-	tags: {Enum.CompletionItemTag}?,
-	detail: string?,
-	documentation: {
-		value: string,
-	}?,
-	overloads: number?,
-	learnMoreLink: string?,
-	codeSample: string?,
-	preselect: boolean?,
-	textEdit:textEdit
-}
-type line_sequence = {line: number,character: number}
-type start_end = {start:line_sequence;["end"]:line_sequence}
-type textEdit = {
-	newText: string,
-	insert: start_end,
-	replace: start_end,
-}?
 local ProviderComplete:((Request,Response,buffer,ScriptDocument,string)->boolean)?=nil
-local AutoCompletionCallback = function(request:Request,response:Response):Response
+AutoCompletionCallback = function(request:Request,response:Response):Response
 	local doc=request.textDocument.document
 	if not doc and request.textDocument.script then doc=FindScriptDocument(ScriptEditorService,request.textDocument.script) end
 	if not doc then return response end
@@ -3422,89 +3339,6 @@ local AutoCompletionCallback = function(request:Request,response:Response):Respo
 	return response
 end
 
-local __try,__err = pcall(RegisterAutocompleteCallback,ScriptEditorService,"#Include_YS",5,AutoCompletionCallback)
-if not __try then
-	warn(__err)
-	local temp2 = coroutine.running()
-	warn("[Include]: No access to write scripts; callbacks cannot be loaded.")
-	local OutlineColor = Color3.new(0.275,0.498,0.698)
-	local SequenceColor_Cache = ColorSequence.new(Color3.new(0.847,0.91,0.984),Color3.new(0.616,0.788,0.957))
-
-	local ErrorFrame = Instance.new("Frame") do
-		ErrorFrame.BackgroundColor3=Color3_White
-		ErrorFrame.BorderSizePixel=0
-		ErrorFrame.Size=UDim2_one
-	end
-	--[Children] {
-	local ErrorImage = Instance.new("ImageLabel") do
-		ErrorImage.AnchorPoint=Vector2_Half
-		ErrorImage.BackgroundTransparency=1
-		ErrorImage.Image="rbxassetid://101266206703626"
-		ErrorImage.Position=UDim2_Half
-		ErrorImage.Size=UDim2_Half
-		ErrorImage.ZIndex=2
-		ErrorImage.Parent=ErrorFrame
-	end
-	Instance.new("UIAspectRatioConstraint",ErrorImage)
-	local RetryButton = Instance.new("TextButton") do
-		RetryButton.AnchorPoint=Vector2.new(0.5,1)
-		RetryButton.BackgroundColor3=Color3_White
-		RetryButton.BorderSizePixel=0
-		RetryButton.FontFace=Font_
-		RetryButton.Position=UDim2.new(0.5,0,1,-10)
-		RetryButton.Size=UDim2.fromScale(0.2,0.2)
-		RetryButton.Text="Retry"
-		RetryButton.TextColor3=OutlineColor
-		RetryButton.TextScaled=true
-		RetryButton.ZIndex=2
-		RetryButton.Parent=ErrorFrame
-	end
-	--[Children] {
-	local UIGradient = Instance.new("UIGradient") do
-		UIGradient.Color=SequenceColor_Cache
-		UIGradient.Rotation=-90
-		UIGradient.Parent=RetryButton
-	end
-	local UICorner = Instance.new("UICorner") do
-		UICorner.CornerRadius=UDim.new(0.2,0)
-		UICorner.Parent=RetryButton
-	end
-	local UIStroke = Instance.new("UIStroke") do
-		UIStroke.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
-		UIStroke.Color=OutlineColor
-		UIStroke.Thickness=5
-		UIStroke.Parent=RetryButton
-	end
-	--}
-	local UIGradient_1 = Instance.new("UIGradient") do
-		UIGradient_1.Color=SequenceColor_Cache
-		UIGradient_1.Rotation=90
-		UIGradient_1.Parent=ErrorFrame
-	end
-	local TextLabel = Instance.new("TextLabel") do
-		TextLabel.AnchorPoint=Vector2_Half_Zero
-		TextLabel.BackgroundTransparency=1
-		TextLabel.FontFace=Font_
-		TextLabel.Position=UDim2.new(0.5,0,0,15)
-		TextLabel.Size=UDim2.fromScale(1,0.2)
-		TextLabel.Text="No script injection permission is given."
-		TextLabel.TextColor3=OutlineColor
-		TextLabel.TextScaled=true
-		TextLabel.ZIndex=2
-		TextLabel.Parent=ErrorFrame
-	end
-	--}
-	Connect(RetryButton.MouseButton1Click,function():()
-		local try = pcall(RegisterAutocompleteCallback,ScriptEditorService,"#Include_YS",5,AutoCompletionCallback)
-		if not try then return end
-		Destroy(ErrorFrame)
-		coroutine.resume(temp2)
-	end)
-
-	ErrorFrame.Parent=Widget
-	coroutine.yield()
-end
-
 --analisys
 type Request_Analysis = {
 	["script"]: LuaSourceContainer,
@@ -3624,38 +3458,42 @@ local ScriptAnalysisFunctionCallback = function(req:Request_Analysis):Response_A
 end
 
 
-Connect(ScriptAnalisis.MouseButton1Click,function():()
-	local new = not ScriptAnalisis_bool
-	ScriptAnalisis_bool = new
-	if new then
-		local notify=LibraryChanged;if notify then notify() end
-		ScriptAnalisis.Image="rbxassetid://109151099907737"
-		RegisterScriptAnalysisCallback(ScriptEditorService,"Include_YS_Analysis",5,ScriptAnalysisFunctionCallback)
-		return
+local AnalysisRegistered=false
+local SetScriptAnalysis=function(enabled:boolean):()
+	ScriptAnalisis_bool=enabled
+	if enabled and not AnalysisRegistered then
+		local success,reason=pcall(RegisterScriptAnalysisCallback,ScriptEditorService,"Include_YS_Analysis",5,ScriptAnalysisFunctionCallback)
+		AnalysisRegistered=success
+		if not success then warn("[Include] Script analysis registration failed: "..tostring(reason),script) end
+	elseif not enabled and AnalysisRegistered then
+		DeregisterScriptAnalysisCallback(ScriptEditorService,"Include_YS_Analysis")
+		AnalysisRegistered=false
 	end
-	ScriptAnalisis.Image="rbxassetid://122176948949160"
-	DeregisterScriptAnalysisCallback(ScriptEditorService,"Include_YS_Analysis")
-end)
-
-if ScriptAnalisis_bool then
-	ScriptAnalisis.Image="rbxassetid://109151099907737"
-	RegisterScriptAnalysisCallback(ScriptEditorService,"Include_YS_Analysis",5,ScriptAnalysisFunctionCallback)
-else
-	ScriptAnalisis.Image="rbxassetid://122176948949160"
+	ScriptAnalisis.Image=if AnalysisRegistered then "rbxassetid://109151099907737" else "rbxassetid://122176948949160"
 end
-
+Connect(ScriptAnalisis.MouseButton1Click,function():()
+	if not AnalysisRegistered then
+		local notify=LibraryChanged;if notify then notify() end
+	end
+	SetScriptAnalysis(not AnalysisRegistered)
+end)
+SetScriptAnalysis(ScriptAnalisis_bool)
 
 --#header<SaveData>
---[====[local buff=Base64Encode(EncodingService,CompressBuffer(EncodingService,SerializeLibrary(),Enum.CompressionAlgorithm.Zstd))
-SetSetting(plugin,"Include_Plugin_YS",buffer.tostring(buff))]====]
+--[====[if CanSaveSettings then
+ local buff=Base64Encode(EncodingService,CompressBuffer(EncodingService,SerializeLibrary(),Enum.CompressionAlgorithm.Zstd))
+ SetSetting(plugin,"Include_Plugin_YS",buffer.tostring(buff))
+end]====]
 
 local AutoSave_Function:()->()
 local SaveThread:thread
 AutoSave_Function = function():()
 	SaveThread = task.delay(SaveDelay,AutoSave_Function)
 	--#include<SaveData>
-	local buff=Base64Encode(EncodingService,CompressBuffer(EncodingService,SerializeLibrary(),Enum.CompressionAlgorithm.Zstd))
-	SetSetting(plugin,"Include_Plugin_YS",buffer.tostring(buff))
+	if CanSaveSettings then
+		local buff=Base64Encode(EncodingService,CompressBuffer(EncodingService,SerializeLibrary(),Enum.CompressionAlgorithm.Zstd))
+		SetSetting(plugin,"Include_Plugin_YS",buffer.tostring(buff))
+	end
 	--\include
 end
 if AutoSave then
@@ -3861,10 +3699,7 @@ local ImportLibrary = function(input:string|buffer,Merge:boolean,skipConflicts:b
 	VolumeEnabled=volumeEnabled
 	SoundVolumeMult=volume
 	if AutoSave then SaveThread=task.delay(SaveDelay,AutoSave_Function) end
-	if ScriptAnalisis_bool then DeregisterScriptAnalysisCallback(ScriptEditorService,"Include_YS_Analysis") end
-	ScriptAnalisis_bool=analysis
-	if ScriptAnalisis_bool then RegisterScriptAnalysisCallback(ScriptEditorService,"Include_YS_Analysis",5,ScriptAnalysisFunctionCallback) end
-	ScriptAnalisis.Image=if ScriptAnalisis_bool then "rbxassetid://109151099907737" else "rbxassetid://122176948949160"
+	SetScriptAnalysis(analysis)
 	if not Merge then
 		Path_String=syncPath
 		path.Text=Path_String
@@ -3958,6 +3793,7 @@ local ImportLibrary = function(input:string|buffer,Merge:boolean,skipConflicts:b
 		end
 	end
 	RefreshLibrary()
+	if not Merge then CanSaveSettings=true end
 	warn("[Include] Imported "..count.." library entries")
 	return true
 end
@@ -4307,9 +4143,9 @@ local Unload = function():()
 	table.clear(ResolvedFunctions)
 	table.clear(Local_Headers)
 	table.clear(Local_Functions)
-	ScriptEditorService:DeregisterAutocompleteCallback("#Include_YS")
-	if ScriptAnalisis_bool then
+	if AnalysisRegistered then
 		DeregisterScriptAnalysisCallback(ScriptEditorService,"Include_YS_Analysis")
+		AnalysisRegistered=false
 	end
 	local Destroy= Destroy
 	for view in LibraryViews do Destroy(view) end
@@ -4324,8 +4160,10 @@ local Unload = function():()
 	table.clear(ThemeCallbacks)
 	Destroy(toolbar)
 	--#include<SaveData>
-	local buff=Base64Encode(EncodingService,CompressBuffer(EncodingService,SerializeLibrary(),Enum.CompressionAlgorithm.Zstd))
-	SetSetting(plugin,"Include_Plugin_YS",buffer.tostring(buff))
+	if CanSaveSettings then
+		local buff=Base64Encode(EncodingService,CompressBuffer(EncodingService,SerializeLibrary(),Enum.CompressionAlgorithm.Zstd))
+		SetSetting(plugin,"Include_Plugin_YS",buffer.tostring(buff))
+	end
 	--\include
 end
 ;
@@ -5427,7 +5265,7 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 	--Public automation functions; library tables remain private.
 	do
 		local erasePrompt:ImageButton?=nil
-		ExportLibrary=function(binary:boolean,promptSave:boolean,level:number?,showEditor:boolean?):string
+		ExportLibrary=function(binary:boolean,selectEditor:boolean,level:number?,showEditor:boolean?):string
 			local data:string
 			if binary then data=buffer.tostring(Base64Encode(EncodingService,CompressBuffer(EncodingService,SerializeLibrary(),Enum.CompressionAlgorithm.Zstd,level or 22)))
 			else
@@ -5439,29 +5277,38 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 				end
 				data=JSONEncode(HttpService,{Path=Path_String,Analysis=ScriptAnalisis_bool,AutoSave=AutoSave,VolumeEnabled=VolumeEnabled,SoundVolumeMult=SoundVolumeMult,SaveDelay=SaveDelay,Headers=sections[1],Functions=sections[2],AutoCompleters=sections[3],Linters=sections[4]}::JSON_Export)
 			end
-			if not promptSave and not showEditor then return data end
-			local existing=ExportScript
-			local target:LuaSourceContainer
-			if existing then target=existing
-			else
-				local editor=Instance.new("Script")
-				editor.Name="Include: Export Data"
-				editor.Archivable=false
-				editor.RunContext=Enum.RunContext.Plugin
-				editor.Enabled=false
-				editor.Parent=game
-				target=editor;ExportScript=editor
-				Once(editor.Destroying,function():() if ExportScript==editor then ExportScript=nil end end)
+			if not selectEditor and not showEditor then return data end
+			for _=1,2 do
+				local existing=ExportScript
+				local target:LuaSourceContainer
+				if existing and existing.Parent then target=existing
+				else
+					local editor=Instance.new("Script")
+					editor.Name="Include: Export Data"
+					editor.Archivable=false
+					editor.RunContext=Enum.RunContext.Plugin
+					editor.Enabled=false
+					Once(editor.Destroying,function():() if ExportScript==editor then ExportScript=nil end end)
+					ExportScript=editor
+					editor.Parent=game
+					target=editor
+				end
+				local success,reason=pcall(UpdateSourceAsync,ScriptEditorService,target,function():string return data end)
+				if not Main.Parent then return data end
+				if target.Parent then
+					if not success then warn("[Include] Could not write the export Script: "..tostring(reason),script);return data end
+					local called,opened,openError=pcall(OpenScriptDocumentAsync,ScriptEditorService,target,nil)
+					if not Main.Parent then return data end
+					if target.Parent then
+						if selectEditor then Set_Selection(Selection,{target}) end
+						if not called or not opened then
+							warn("[Include] Could not open the export Script: "..tostring(if called then openError else opened),target)
+						end
+						return data
+					end
+				end
 			end
-			UpdateSourceAsync(ScriptEditorService,target,function():string return data end)
-			if showEditor then OpenScriptDocumentAsync(ScriptEditorService,target) end
-			if promptSave then
-				local selection=Get_Selection(Selection)
-				Set_Selection(Selection,{target})
-				local success,result=pcall(PromptSaveSelectionAsync,plugin,if binary then "Export.yshd" else "Export.json")
-				Set_Selection(Selection,selection)
-				if not success then error(result,0) end
-			end
+			warn("[Include] The export Script was removed during export.",script)
 			return data
 		end
 
@@ -5702,8 +5549,8 @@ return true]====]
 			Load=function(value:string|LuaSourceContainer,merge:boolean?,skipConflicts:boolean?):boolean
 				return ImportLibrary(if type(value)=="string" then value else GetEditorSource(ScriptEditorService,value),merge==true,skipConflicts==true)
 			end,
-			ExportBinary=function(promptSave:boolean?):string return ExportLibrary(true,promptSave==true) end,
-			ExportJSON=function(promptSave:boolean?):string return ExportLibrary(false,promptSave==true) end,
+			ExportBinary=function(selectEditor:boolean?):string return ExportLibrary(true,selectEditor==true) end,
+			ExportJSON=function(selectEditor:boolean?):string return ExportLibrary(false,selectEditor==true) end,
 			PromptEraseData=function():()
 				if erasePrompt then return end
 				Widget.Enabled=true
@@ -5718,8 +5565,10 @@ return true]====]
 					if ExportScript then Destroy(ExportScript);ExportScript=nil end
 					ImportLibrary(DefaultYSHD,false,false)
 					--#include<SaveData>
-					local buff=Base64Encode(EncodingService,CompressBuffer(EncodingService,SerializeLibrary(),Enum.CompressionAlgorithm.Zstd))
-					SetSetting(plugin,"Include_Plugin_YS",buffer.tostring(buff))
+					if CanSaveSettings then
+						local buff=Base64Encode(EncodingService,CompressBuffer(EncodingService,SerializeLibrary(),Enum.CompressionAlgorithm.Zstd))
+						SetSetting(plugin,"Include_Plugin_YS",buffer.tostring(buff))
+					end
 					--\include
 					Destroy(bar)
 				end)
@@ -5752,9 +5601,12 @@ return true]====]
 				return true
 			end,
 			Save=function():()
+				if not CanSaveSettings then warn("[Include] Saved library retained. Use a Replace import or confirm reset before saving.",script);return end
 				--#include<SaveData>
-				local buff=Base64Encode(EncodingService,CompressBuffer(EncodingService,SerializeLibrary(),Enum.CompressionAlgorithm.Zstd))
-				SetSetting(plugin,"Include_Plugin_YS",buffer.tostring(buff))
+				if CanSaveSettings then
+					local buff=Base64Encode(EncodingService,CompressBuffer(EncodingService,SerializeLibrary(),Enum.CompressionAlgorithm.Zstd))
+					SetSetting(plugin,"Include_Plugin_YS",buffer.tostring(buff))
+				end
 				--\include
 			end,
 		})
@@ -5771,7 +5623,6 @@ end)()
 Once(Plugin_Unloading,Unload)
 
 Main.Parent=Widget
-Disconnect(ScriptFailLoad_Connection)
 
 --Notify dependants only after the API, UI and unload handler are ready.
 local waiting=_G.IncludeWait
@@ -5783,7 +5634,7 @@ end]]></ProtectedString>
 			<bool name="Disabled">false</bool>
 			<Content name="LinkedSource"><null></null></Content>
 			<token name="RunContext">3</token>
-			<string name="ScriptGuid">{C6590BC2-ADC0-4721-ACDF-71234A581439}</string>
+			<string name="ScriptGuid">{AB29087C-B2FF-41F5-AD4D-4D716FCB2113}</string>
 			<BinaryString name="AttributesSerialize"></BinaryString>
 			<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 			<bool name="DefinesCapabilities">false</bool>
