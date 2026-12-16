@@ -3447,7 +3447,17 @@ local ScriptAnalysisFunctionCallback = function(req:Request_Analysis):Response_A
 		if message then table.insert(diagnostics,{range={start={line=first,character=firstChar},["end"]={line=first,character=lastChar}},code=code,message=message,severity=severity}) end
 	end
 	local providerAnalysis=ProviderAnalysis
-	if providerAnalysis then providerAnalysis(target,doc,ast,headers,functions,scopes,diagnostics) end
+	if providerAnalysis then
+		--Cold provider compilation can yield. Keep it off Studio's analysis thread.
+		local extra:Diagnostics_Analysis_List={}
+		local worker=coroutine.create(providerAnalysis)
+		local success,reason=coroutine.resume(worker,target,doc,ast,headers,functions,scopes,extra)
+		if not success then
+			warn("[Include] Script analysis failed: "..tostring(reason),target)
+		elseif coroutine.status(worker)=="dead" then
+			table.move(extra,1,#extra,#diagnostics+1,diagnostics)
+		end
+	end
 	return {diagnostics=diagnostics}
 end
 

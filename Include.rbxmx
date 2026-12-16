@@ -2,7 +2,7 @@
 	<Meta name="ExplicitAutoJoints">true</Meta>
 	<External>null</External>
 	<External>nil</External>
-	<Item class="Script" referent="RBXD4780B7D66C9459FBF618372DC7D6652">
+	<Item class="Script" referent="RBX60F7EC07416F4BF88CF9B5749A1C174E">
 		<Properties>
 			<ProtectedString name="Source"><![CDATA[--!strict
 --!optimize 2
@@ -3453,7 +3453,17 @@ local ScriptAnalysisFunctionCallback = function(req:Request_Analysis):Response_A
 		if message then table.insert(diagnostics,{range={start={line=first,character=firstChar},["end"]={line=first,character=lastChar}},code=code,message=message,severity=severity}) end
 	end
 	local providerAnalysis=ProviderAnalysis
-	if providerAnalysis then providerAnalysis(target,doc,ast,headers,functions,scopes,diagnostics) end
+	if providerAnalysis then
+		--Cold provider compilation can yield. Keep it off Studio's analysis thread.
+		local extra:Diagnostics_Analysis_List={}
+		local worker=coroutine.create(providerAnalysis)
+		local success,reason=coroutine.resume(worker,target,doc,ast,headers,functions,scopes,extra)
+		if not success then
+			warn("[Include] Script analysis failed: "..tostring(reason),target)
+		elseif coroutine.status(worker)=="dead" then
+			table.move(extra,1,#extra,#diagnostics+1,diagnostics)
+		end
+	end
 	return {diagnostics=diagnostics}
 end
 
@@ -5634,7 +5644,7 @@ end]]></ProtectedString>
 			<bool name="Disabled">false</bool>
 			<Content name="LinkedSource"><null></null></Content>
 			<token name="RunContext">3</token>
-			<string name="ScriptGuid">{AB29087C-B2FF-41F5-AD4D-4D716FCB2113}</string>
+			<string name="ScriptGuid">{6CDAB1FC-7A36-49EF-AA4C-DB875284091B}</string>
 			<BinaryString name="AttributesSerialize"></BinaryString>
 			<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 			<bool name="DefinesCapabilities">false</bool>
