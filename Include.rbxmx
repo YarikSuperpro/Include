@@ -2,7 +2,7 @@
 	<Meta name="ExplicitAutoJoints">true</Meta>
 	<External>null</External>
 	<External>nil</External>
-	<Item class="Script" referent="RBX60F7EC07416F4BF88CF9B5749A1C174E">
+	<Item class="Script" referent="RBX650E560B5EB44718B107DEA0CCCF92EC">
 		<Properties>
 			<ProtectedString name="Source"><![CDATA[--!strict
 --!optimize 2
@@ -738,7 +738,7 @@ local ProviderUnload:(()->())?=nil
 
 type MacroEnvironment={[string]:unknown}
 type LintRows={{number|string|Enum.Severity}}
-type MacroRun=(string?,{[string]:string},{[string]:string},{[string]:MacroRun},{[string]:MacroRun},MacroEnvironment)->(string?,LintRows?)
+type MacroRun=(string?,{[string]:string},{[string]:string},{[string]:MacroRun},{[string]:MacroRun},MacroEnvironment,boolean)->(string?,LintRows?)
 type MacroFunctions={[string]:MacroRun}
 local MacroCache = {}::{[string]:MacroRun}
 local MacroSources = {}::{[string]:string}
@@ -1207,23 +1207,23 @@ end)]====]
 --[====[@button@.TextColor3=BrightText
 @button@.BackgroundColor3=Tab
 @button@.BorderColor3=BorderColor]====]
---#def_func<LibraryTab>(value:string,headers:{[string]:string},local_headers:{[string]:string},global_functions,local_functions,env)
+--#def_func<LibraryTab>(value:string,headers:{[string]:string},local_headers:{[string]:string},global_functions,local_functions,env,returns)
 --[====[
 local button,label,offset,width,mode=string.match(value,"^(%a%w*) (%a%w*) (%d+) (%d+) ?(%d*)$")
 if not button then error("Expected button label offset width [mode]") end
 local inline=local_functions.Inline
-local code=inline("LibraryTabButton;button="..button..";label="..string.format("%q",label)..";offset="..offset..";width="..width,headers,local_headers,global_functions,local_functions,env)
+local code=inline("LibraryTabButton;button="..button..";label="..string.format("%q",label)..";offset="..offset..";width="..width,headers,local_headers,global_functions,local_functions,env,returns)
 if mode~="" then
- code..="\n"..inline("LibraryTabClick;button="..button..";mode="..mode,headers,local_headers,global_functions,local_functions,env)
+ code..="\n"..inline("LibraryTabClick;button="..button..";mode="..mode,headers,local_headers,global_functions,local_functions,env,returns)
 end
 return code
 ]====]
---#def_func<LibraryTabColors>(value:string,headers:{[string]:string},local_headers:{[string]:string},global_functions,local_functions,env)
+--#def_func<LibraryTabColors>(value:string,headers:{[string]:string},local_headers:{[string]:string},global_functions,local_functions,env,returns)
 --[====[
 local inline=local_functions.Inline
 local output={}
 for button in string.gmatch(value,"%a%w*") do
- output[#output+1]=inline("LibraryTabColor;button="..button,headers,local_headers,global_functions,local_functions,env)
+ output[#output+1]=inline("LibraryTabColor;button="..button,headers,local_headers,global_functions,local_functions,env,returns)
 end
 return table.concat(output,"\n")
 ]====]
@@ -1250,104 +1250,104 @@ do
 	row.Parent=tabBar
 	--#func<LibraryTab>(headersTab Headers 0 100 0)
 	local headersTab=Instance.new("TextButton") do
-		headersTab.Text="Headers"
-		headersTab.Position=UDim2.new(0/550,0,0,0)
-		headersTab.Size=UDim2.new(100/550,0,0,30)
-		headersTab.FontFace=Font_
-		headersTab.TextSize=20
-		headersTab.BackgroundTransparency=0.15
-		headersTab.TextColor3=BrightText
-		headersTab.BackgroundColor3=Tab
-		headersTab.BorderColor3=BorderColor
-		headersTab.Parent=row
+	 headersTab.Text="Headers"
+	 headersTab.Position=UDim2.new(0/550,0,0,0)
+	 headersTab.Size=UDim2.new(100/550,0,0,30)
+	 headersTab.FontFace=Font_
+	 headersTab.TextSize=20
+	 headersTab.BackgroundTransparency=0.15
+	 headersTab.TextColor3=BrightText
+	 headersTab.BackgroundColor3=Tab
+	 headersTab.BorderColor3=BorderColor
+	 headersTab.Parent=row
 	end
 	Connect(headersTab.MouseButton1Click,function():()
-		LibraryMode=0
-		if SelectedHeader then SelectedHeader.BackgroundColor3=Tab end
-		SelectedHeader=nil
-		SelectedHeader_string=nil
-		RefreshLibrary()
+	 LibraryMode=0
+	 if SelectedHeader then SelectedHeader.BackgroundColor3=Tab end
+	 SelectedHeader=nil
+	 SelectedHeader_string=nil
+	 RefreshLibrary()
 	end)
 	--\func
 
 	--#func<LibraryTab>(functionsTab Functions 100 110 1)
 	local functionsTab=Instance.new("TextButton") do
-		functionsTab.Text="Functions"
-		functionsTab.Position=UDim2.new(100/550,0,0,0)
-		functionsTab.Size=UDim2.new(110/550,0,0,30)
-		functionsTab.FontFace=Font_
-		functionsTab.TextSize=20
-		functionsTab.BackgroundTransparency=0.15
-		functionsTab.TextColor3=BrightText
-		functionsTab.BackgroundColor3=Tab
-		functionsTab.BorderColor3=BorderColor
-		functionsTab.Parent=row
+	 functionsTab.Text="Functions"
+	 functionsTab.Position=UDim2.new(100/550,0,0,0)
+	 functionsTab.Size=UDim2.new(110/550,0,0,30)
+	 functionsTab.FontFace=Font_
+	 functionsTab.TextSize=20
+	 functionsTab.BackgroundTransparency=0.15
+	 functionsTab.TextColor3=BrightText
+	 functionsTab.BackgroundColor3=Tab
+	 functionsTab.BorderColor3=BorderColor
+	 functionsTab.Parent=row
 	end
 	Connect(functionsTab.MouseButton1Click,function():()
-		LibraryMode=1
-		if SelectedHeader then SelectedHeader.BackgroundColor3=Tab end
-		SelectedHeader=nil
-		SelectedHeader_string=nil
-		RefreshLibrary()
+	 LibraryMode=1
+	 if SelectedHeader then SelectedHeader.BackgroundColor3=Tab end
+	 SelectedHeader=nil
+	 SelectedHeader_string=nil
+	 RefreshLibrary()
 	end)
 	--\func
 
 	--#func<LibraryTab>(autoCompletersTab AutoCompleters 210 170 2)
 	local autoCompletersTab=Instance.new("TextButton") do
-		autoCompletersTab.Text="AutoCompleters"
-		autoCompletersTab.Position=UDim2.new(210/550,0,0,0)
-		autoCompletersTab.Size=UDim2.new(170/550,0,0,30)
-		autoCompletersTab.FontFace=Font_
-		autoCompletersTab.TextSize=20
-		autoCompletersTab.BackgroundTransparency=0.15
-		autoCompletersTab.TextColor3=BrightText
-		autoCompletersTab.BackgroundColor3=Tab
-		autoCompletersTab.BorderColor3=BorderColor
-		autoCompletersTab.Parent=row
+	 autoCompletersTab.Text="AutoCompleters"
+	 autoCompletersTab.Position=UDim2.new(210/550,0,0,0)
+	 autoCompletersTab.Size=UDim2.new(170/550,0,0,30)
+	 autoCompletersTab.FontFace=Font_
+	 autoCompletersTab.TextSize=20
+	 autoCompletersTab.BackgroundTransparency=0.15
+	 autoCompletersTab.TextColor3=BrightText
+	 autoCompletersTab.BackgroundColor3=Tab
+	 autoCompletersTab.BorderColor3=BorderColor
+	 autoCompletersTab.Parent=row
 	end
 	Connect(autoCompletersTab.MouseButton1Click,function():()
-		LibraryMode=2
-		if SelectedHeader then SelectedHeader.BackgroundColor3=Tab end
-		SelectedHeader=nil
-		SelectedHeader_string=nil
-		RefreshLibrary()
+	 LibraryMode=2
+	 if SelectedHeader then SelectedHeader.BackgroundColor3=Tab end
+	 SelectedHeader=nil
+	 SelectedHeader_string=nil
+	 RefreshLibrary()
 	end)
 	--\func
 
 	--#func<LibraryTab>(lintersTab Linters 380 90 3)
 	local lintersTab=Instance.new("TextButton") do
-		lintersTab.Text="Linters"
-		lintersTab.Position=UDim2.new(380/550,0,0,0)
-		lintersTab.Size=UDim2.new(90/550,0,0,30)
-		lintersTab.FontFace=Font_
-		lintersTab.TextSize=20
-		lintersTab.BackgroundTransparency=0.15
-		lintersTab.TextColor3=BrightText
-		lintersTab.BackgroundColor3=Tab
-		lintersTab.BorderColor3=BorderColor
-		lintersTab.Parent=row
+	 lintersTab.Text="Linters"
+	 lintersTab.Position=UDim2.new(380/550,0,0,0)
+	 lintersTab.Size=UDim2.new(90/550,0,0,30)
+	 lintersTab.FontFace=Font_
+	 lintersTab.TextSize=20
+	 lintersTab.BackgroundTransparency=0.15
+	 lintersTab.TextColor3=BrightText
+	 lintersTab.BackgroundColor3=Tab
+	 lintersTab.BorderColor3=BorderColor
+	 lintersTab.Parent=row
 	end
 	Connect(lintersTab.MouseButton1Click,function():()
-		LibraryMode=3
-		if SelectedHeader then SelectedHeader.BackgroundColor3=Tab end
-		SelectedHeader=nil
-		SelectedHeader_string=nil
-		RefreshLibrary()
+	 LibraryMode=3
+	 if SelectedHeader then SelectedHeader.BackgroundColor3=Tab end
+	 SelectedHeader=nil
+	 SelectedHeader_string=nil
+	 RefreshLibrary()
 	end)
 	--\func
 
 	--#func<LibraryTab>(help Syntax 470 80)
 	local help=Instance.new("TextButton") do
-		help.Text="Syntax"
-		help.Position=UDim2.new(470/550,0,0,0)
-		help.Size=UDim2.new(80/550,0,0,30)
-		help.FontFace=Font_
-		help.TextSize=20
-		help.BackgroundTransparency=0.15
-		help.TextColor3=BrightText
-		help.BackgroundColor3=Tab
-		help.BorderColor3=BorderColor
-		help.Parent=row
+	 help.Text="Syntax"
+	 help.Position=UDim2.new(470/550,0,0,0)
+	 help.Size=UDim2.new(80/550,0,0,30)
+	 help.FontFace=Font_
+	 help.TextSize=20
+	 help.BackgroundTransparency=0.15
+	 help.TextColor3=BrightText
+	 help.BackgroundColor3=Tab
+	 help.BorderColor3=BorderColor
+	 help.Parent=row
 	end
 	--\func
 	Connect(help.MouseButton1Click,function():()
@@ -1370,7 +1370,7 @@ generated code
 --#header<Header>
 --[[local header content]]
 
---#def_func<Greet>(value, headers, local_headers, global_functions, local_functions, env)
+--#def_func<Greet>(value, headers, local_headers, global_functions, local_functions, env, returns)
 --[[return (local_headers.Header or headers.Header or "Lol ")..value]]
 --#func<Greet>(raw argument text)&<CompleteConfig>(Example)
 generated code
@@ -1382,8 +1382,9 @@ View opens its source; Save copies selected code into the selected entry.
 Local definitions override global entries. Run Sync to refresh generated code.
 Names allow balanced angle pairs: --#header<S<S>4>.
 Reference the complete name with --#include<S<S>4>.
-Macros receive value, global headers, local headers, global functions, local functions, env.
-Function namespaces contain callables; pass all six arguments when composing them.
+Macros receive value, global headers, local headers, global functions, local functions, env, returns.
+Function namespaces contain callables; pass all seven arguments when composing them.
+returns is true when Sync applies the generated source, false for analysis only.
 The env is rebuilt per pass; macro blocks execute in source order.
 Macro arguments may span multiple lines, including inline comment variants.
 Definitions may omit parameters and parentheses. Generated regions are not expanded.
@@ -1693,7 +1694,7 @@ local CreateEntryWindow = function():()
 			task.delay(5,Destroy,_Bar)
 			return
 		end
-		RegisterHeader(text,if creatingKind==1 then "" elseif creatingKind==2 then "--!strict\n--!optimize 2\ntype Lint={number|Enum.Severity|string}\ntype Macro=(string?,{[string]:string},{[string]:string},{[string]:Macro},{[string]:Macro},{[string]:unknown})->(string?,{Lint}?)\nreturn function(value:string?,headers:{[string]:string},local_headers:{[string]:string},global_functions:{[string]:Macro},local_functions:{[string]:Macro},env:{[string]:unknown}):(string?,{Lint}?)\n\treturn \"Lol \"..(value or \"\"),nil\nend" elseif creatingKind==3 then "--!strict\n--!optimize 2\ntype Completion={number|string}\ntype Completer=(string?,string,number,{[string]:Completer},{[string]:Completer})->{Completion}?\nreturn function(value:string?,written:string,position:number,global_completers:{[string]:Completer},local_completers:{[string]:Completer}):{Completion}?\n\tlocal word=string.match(string.sub(written,1,position-1),\"[%w_]*$\") or \"\"\n\treturn {{position-#word,position-1,value or \"Example\"}}\nend" else "--!strict\n--!optimize 2\ntype Lint={number|Enum.Severity|string}\nreturn function(text:string):{Lint}?\n\treturn nil\nend",creatingKind)
+		RegisterHeader(text,if creatingKind==1 then "" elseif creatingKind==2 then "--!strict\n--!optimize 2\ntype Lint={number|Enum.Severity|string}\ntype Macro=(string?,{[string]:string},{[string]:string},{[string]:Macro},{[string]:Macro},{[string]:unknown},boolean)->(string?,{Lint}?)\nreturn function(value:string?,headers:{[string]:string},local_headers:{[string]:string},global_functions:{[string]:Macro},local_functions:{[string]:Macro},env:{[string]:unknown},returns:boolean):(string?,{Lint}?)\n\treturn \"Lol \"..(value or \"\"),nil\nend" elseif creatingKind==3 then "--!strict\n--!optimize 2\ntype Completion={number|string}\ntype Completer=(string?,string,number,{[string]:Completer},{[string]:Completer})->{Completion}?\nreturn function(value:string?,written:string,position:number,global_completers:{[string]:Completer},local_completers:{[string]:Completer}):{Completion}?\n\tlocal word=string.match(string.sub(written,1,position-1),\"[%w_]*$\") or \"\"\n\treturn {{position-#word,position-1,value or \"Example\"}}\nend" else "--!strict\n--!optimize 2\ntype Lint={number|Enum.Severity|string}\nreturn function(text:string):{Lint}?\n\treturn nil\nend",creatingKind)
 		LibraryMode=creatingKind-1
 		SelectedHeader_string=text
 		if SelectedHeader then SelectedHeader.BackgroundColor3=Tab end
@@ -2246,6 +2247,7 @@ local ScanAST = function(source:string,parse_line:number,ptr:number):(buffer,Def
 	local functions:Definitions = EmptyDefinitions
 	local scopes:ScopeDefinitions = {}
 	local active = 0
+	local activeBody=0
 	local lineStart = ptr
 	local length = #source
 	local complete = true
@@ -2321,26 +2323,26 @@ local ScanAST = function(source:string,parse_line:number,ptr:number):(buffer,Def
 					if word=="def" then word="def_func" end
 					directive=word
 					isClose=sign==92
-					if isClose and (word=="include" or word=="func") then
+					if isClose and (word=="include" or word=="func" or word=="copy" or word=="live") then
 						markerEnd=wordEnd
-					elseif sign==35 and (word=="include" or word=="header" or word=="def_func" or word=="func" or word=="def_autocomplete" or word=="def_linter") then
+					elseif sign==35 and (word=="include" or word=="header" or word=="def_func" or word=="func" or word=="def_autocomplete" or word=="def_linter" or word=="copy" or word=="live") then
 						--#func<Inline>(ReadName;source=source;offset=wordEnd+1;first=nameStart;last=last)
 						local _,nameStart=string.find(source,"^[ \t]*<",wordEnd+1)
 						local last:number?=nil
 						if nameStart then
-							local nameStartDepth=1
-							local nameStartCursor=nameStart+1
-							while true do
-								local nameStartMark=string.find(source,"[<>\r\n]",nameStartCursor)
-								if not nameStartMark then break end
-								local nameStartByte=string.byte(source,nameStartMark)
-								if nameStartByte==60 then nameStartDepth+=1
-								elseif nameStartByte==62 then
-									nameStartDepth-=1
-									if nameStartDepth==0 then last=nameStartMark;break end
-								else break end
-								nameStartCursor=nameStartMark+1
-							end
+						 local nameStartDepth=1
+						 local nameStartCursor=nameStart+1
+						 while true do
+						  local nameStartMark=string.find(source,"[<>\r\n]",nameStartCursor)
+						  if not nameStartMark then break end
+						  local nameStartByte=string.byte(source,nameStartMark)
+						  if nameStartByte==60 then nameStartDepth+=1
+						  elseif nameStartByte==62 then
+						   nameStartDepth-=1
+						   if nameStartDepth==0 then last=nameStartMark;break end
+						  else break end
+						  nameStartCursor=nameStartMark+1
+						 end
 						end
 						--\func
 						if last and nameStart then
@@ -2361,7 +2363,7 @@ local ScanAST = function(source:string,parse_line:number,ptr:number):(buffer,Def
 									else markerEnd=0 end
 								else parameter="" end
 							end
-							if markerEnd>0 and (word=="header" or word=="func") and parameterClosed~=0 then
+							if markerEnd>0 and (word=="header" or word=="func" or word=="copy" or word=="live") and parameterClosed~=0 then
 								while true do
 									local _,prefixEnd,prefix=string.find(source,"^[ 	]*(&)",markerEnd+1)
 									if not prefixEnd then _,prefixEnd,prefix=string.find(source,"^[ 	]*(::)",markerEnd+1) end
@@ -2370,19 +2372,19 @@ local ScanAST = function(source:string,parse_line:number,ptr:number):(buffer,Def
 									local _,bindingStart=string.find(source,"^[ \t]*<",prefixEnd+1)
 									local bindingEnd:number?=nil
 									if bindingStart then
-										local bindingStartDepth=1
-										local bindingStartCursor=bindingStart+1
-										while true do
-											local bindingStartMark=string.find(source,"[<>\r\n]",bindingStartCursor)
-											if not bindingStartMark then break end
-											local bindingStartByte=string.byte(source,bindingStartMark)
-											if bindingStartByte==60 then bindingStartDepth+=1
-											elseif bindingStartByte==62 then
-												bindingStartDepth-=1
-												if bindingStartDepth==0 then bindingEnd=bindingStartMark;break end
-											else break end
-											bindingStartCursor=bindingStartMark+1
-										end
+									 local bindingStartDepth=1
+									 local bindingStartCursor=bindingStart+1
+									 while true do
+									  local bindingStartMark=string.find(source,"[<>\r\n]",bindingStartCursor)
+									  if not bindingStartMark then break end
+									  local bindingStartByte=string.byte(source,bindingStartMark)
+									  if bindingStartByte==60 then bindingStartDepth+=1
+									  elseif bindingStartByte==62 then
+									   bindingStartDepth-=1
+									   if bindingStartDepth==0 then bindingEnd=bindingStartMark;break end
+									  else break end
+									  bindingStartCursor=bindingStartMark+1
+									 end
 									end
 									--\func
 									if not bindingEnd or not bindingStart then break end
@@ -2396,7 +2398,7 @@ local ScanAST = function(source:string,parse_line:number,ptr:number):(buffer,Def
 											if ending then completionValue=string.sub(source,opening+1,ending-1);markerEnd=ending
 											else completionClosed=0;markerEnd=(inlineEnd or string.find(source,"\n",opening,true) or length+1)-1 end
 										end
-									elseif word=="header" then linter=binding;linterNameStart=bindingEnd-#(binding::string)
+									elseif word=="header" or word=="copy" or word=="live" and name=="" then linter=binding;linterNameStart=bindingEnd-#(binding::string)
 									else parameterClosed=-1;break end
 								end
 							end
@@ -2427,7 +2429,7 @@ local ScanAST = function(source:string,parse_line:number,ptr:number):(buffer,Def
 					end
 					active=0
 				end
-				kind=if directive=="include" then 5 elseif directive=="header" then 6 elseif directive=="def_autocomplete" then 8 elseif directive=="def_linter" then 9 else 7
+				kind=if directive=="include" then 5 elseif directive=="header" then 6 elseif directive=="def_autocomplete" then 8 elseif directive=="def_linter" then 9 elseif directive=="copy" then 10 elseif directive=="live" then 11 else 7
 				content=markerEnd+1
 				if isClose then
 					if active>0 and buffer.readu8(ast,active)==kind then
@@ -2435,13 +2437,27 @@ local ScanAST = function(source:string,parse_line:number,ptr:number):(buffer,Def
 						buffer.writeu32(ast,active+13,parse_line)
 						buffer.writeu32(ast,active+17,openChar)
 						buffer.writeu32(ast,active+21,content-lineStart+1)
+						if kind>=10 then
+							local ordinal=(active-4)//25+1
+							local slot=ordinal*16
+							local body=string.sub(source,activeBody,open-1)
+							scopes[slot]=body
+							if kind==10 then
+								local key=scopes[slot+8]::string
+								if key~="" then
+									if headers==EmptyDefinitions then headers={} end
+									headers[ordinal*2]=key
+									headers[ordinal*2+1]=string.gsub(string.gsub(body,"^\r?\n",""),"\r?\n[ \t]*$","")
+								end
+							end
+						end
 						kind=0
 					else
 						finish=content
 						closing=content
 					end
 					ptr=if inline then content else (string.find(source,"\n",content,true) or length+1)
-				elseif directive=="include" or directive=="func" then
+				elseif directive=="include" or directive=="func" or directive=="copy" or directive=="live" then
 					if inline then ptr=content
 					else
 						local newline=string.find(source,"\n",content,true) or length+1
@@ -2591,11 +2607,16 @@ local ScanAST = function(source:string,parse_line:number,ptr:number):(buffer,Def
 		buffer.writeu32(ast,position+13,endLine)
 		buffer.writeu32(ast,position+17,endChar)
 		buffer.writeu32(ast,position+21,closeChar)
-		if markerEnd>0 and not isClose and (kind==6 or directive=="func") then
+		if markerEnd>0 and not isClose and (kind==6 or directive=="func" or kind>=10) then
 			local slot=count*16
 			scopes[slot+8]=name or ""
 			scopes[slot+9]=string.sub(source,open,if parameterStart>0 then parameterStart-1 else content-1)
-			if kind==6 then
+			if kind>=10 then
+				scopes[slot]=""
+				scopes[slot+1]=content-open
+				scopes[slot+5]=1
+				if kind==11 then scopes[slot+4]=parameterClosed end
+			elseif kind==6 then
 				scopes[slot]=if bodyStart>0 then string.sub(source,bodyStart,if bodyEnd>0 then bodyEnd-1 else length) else ""
 				scopes[slot+1]=if bodyStart>0 then bodyStart-open else -1
 				scopes[slot+5]=if bodyStart>0 then 1 else 0
@@ -2629,8 +2650,9 @@ local ScanAST = function(source:string,parse_line:number,ptr:number):(buffer,Def
 				scopes[slot+7]=if delta==0 then offset else firstBody-lastBreak
 			end
 		end
-		if markerEnd>0 and not isClose and (directive=="include" or directive=="func") then
+		if markerEnd>0 and not isClose and (directive=="include" or directive=="func" or directive=="copy" or directive=="live") then
 			active=position
+			activeBody=content
 		elseif kind==6 or directive=="def_func" or kind==8 or kind==9 then
 			if bodyEnd>0 then
 				local body = string.sub(source,bodyStart,bodyEnd-1)
@@ -2681,6 +2703,10 @@ local CorrectTokens = function(document:ScriptDocument,changes:DocumentChanged,a
 				local line=buffer.readu32(ast,p+1)
 				if line>first.line then break end
 				local kind=buffer.readu8(ast,p)
+				if kind==10 or kind==11 then
+					local lastLine=buffer.readu32(ast,p+13)
+					if lastLine==0 or lastLine>=first.line then break end
+				end
 				if kind~=1 and kind~=2 and kind~=3 then continue end
 				--A long comment's first line can become an inline directive.
 				if kind==1 and line==first.line then continue end
@@ -2756,7 +2782,7 @@ local CorrectTokens = function(document:ScriptDocument,changes:DocumentChanged,a
 		local first=buffer.readu32(ast,p+1)
 		if first>=startLine then continue end
 		local kind=buffer.readu8(ast,p)
-		if kind~=5 and (kind~=7 or functions[ordinal*2]~=nil) then continue end
+		if kind~=5 and kind~=10 and kind~=11 and (kind~=7 or functions[ordinal*2]~=nil) then continue end
 		local last=buffer.readu32(ast,p+13)
 		if last~=first or buffer.readu32(ast,p+9)~=buffer.readu32(ast,p+21) then startLine=first;flatRegion=true;break end
 	end
@@ -2772,7 +2798,7 @@ local CorrectTokens = function(document:ScriptDocument,changes:DocumentChanged,a
 		end
 		if first<stopLine then
 			local kind=buffer.readu8(ast,p)
-			if (kind==5 or kind==7 and functions[i*2]==nil) and (last~=first or buffer.readu32(ast,p+9)~=buffer.readu32(ast,p+21)) then flatRegion=true end
+			if (kind==5 or kind==10 or kind==11 or kind==7 and functions[i*2]==nil) and (last~=first or buffer.readu32(ast,p+9)~=buffer.readu32(ast,p+21)) then flatRegion=true end
 			suffix=i
 			if last==0 then toEOF=true
 			elseif last>=stopLine then stopLine=last+1 end
@@ -2872,13 +2898,22 @@ local CorrectTokens = function(document:ScriptDocument,changes:DocumentChanged,a
 	--#func<Inline>(KeepHeaderDefinitions;current=resultHeaders;previous=headers)
 	if not next(resultHeaders) then resultHeaders=EmptyDefinitions
 	else
-		local unchanged=true
-		for slot,value in resultHeaders do if headers[slot]~=value then unchanged=false;break end end
-		if unchanged then for slot in headers do if resultHeaders[slot]==nil then unchanged=false;break end end end
-		if unchanged then resultHeaders=headers end
+	 local unchanged=true
+	 for slot,value in resultHeaders do if headers[slot]~=value then unchanged=false;break end end
+	 if unchanged then for slot in headers do if resultHeaders[slot]==nil then unchanged=false;break end end end
+	 if unchanged then resultHeaders=headers end
 	end
 	--\func
-	return ast,resultHeaders,if next(resultFunctions) then resultFunctions else EmptyDefinitions,resultScopes
+	--#func<Inline>(KeepHeaderDefinitions;current=resultFunctions;previous=functions)
+	if not next(resultFunctions) then resultFunctions=EmptyDefinitions
+	else
+	 local unchanged=true
+	 for slot,value in resultFunctions do if functions[slot]~=value then unchanged=false;break end end
+	 if unchanged then for slot in functions do if resultFunctions[slot]==nil then unchanged=false;break end end end
+	 if unchanged then resultFunctions=functions end
+	end
+	--\func
+	return ast,resultHeaders,resultFunctions,resultScopes
 end
 --INCLUDE TOKEN CORE END
 --INCLUDE EXPANSION BEGIN
@@ -2886,14 +2921,48 @@ local ResolveDefinitions = function(definitions:Definitions,ast:buffer?,kind:num
 	local values={}::{[string]:string}
 	local latest={}::{[string]:number}
 	for slot,name in definitions do
-		if slot%2~=0 or ast and kind and buffer.readu8(ast,4+(slot//2-1)*25)~=kind then continue end
+		if slot%2~=0 or ast and kind and buffer.readu8(ast,4+(slot//2-1)*25)~=kind and not (kind==6 and buffer.readu8(ast,4+(slot//2-1)*25)==10) then continue end
 		local previous=latest[name]
 		if not previous or slot>previous then latest[name]=slot;values[name]=definitions[slot+1] end
 	end
 	return values
 end
+type Request_Analysis = {
+	["script"]: LuaSourceContainer,
+}
+
+type Response_Analysis = {
+	diagnostics:Diagnostics_Analysis_List
+}
+type Diagnostics_Analysis_List = {
+	[number]:Diagnostics_Analysis
+};
+type Diagnostics_Analysis = {
+	range: {
+		start: {
+			line: number,
+			character: number,
+		},
+		["end"]: {
+			line: number,
+			character: number,
+		},
+	},
+	code: string?,
+	message: string,
+	severity: Enum.Severity?,
+	codeDescription: { href: string }?,
+}
+
+
+
+
+local AnalysisResponses={}::{[ScriptDocument]:Response_Analysis}
+local AnalysisWorkers={}::{[ScriptDocument]:thread}
+local AnalysisDirty={}::{[ScriptDocument]:boolean}
 local AST_ = {}::{[ScriptDocument]:buffer}
 local DocumentScopes = {}::{[ScriptDocument]:ScopeDefinitions}
+local SyncedMacroScopes = {}::{[ScriptDocument]:string|ScopeDefinitions}
 local ResolvedHeaders = {}::{[ScriptDocument]:{[string]:string}}
 local ResolvedFunctions = {}::{[ScriptDocument]:{[string]:string}}
 local Local_Headers = {}::{[ScriptDocument]:Definitions}
@@ -2908,12 +2977,34 @@ end::typeof(IsCommandBar)
 local TokenChangeConnection = Connect(ScriptEditorService.TextDocumentDidChange,function(document:ScriptDocument,changes:DocumentChanged):()
 	local ast=AST_[document]
 	if not ast then return end
+	AnalysisResponses[document]=nil
+	if AnalysisWorkers[document] then AnalysisDirty[document]=true end
 	local oldHeaders,oldFunctions=Local_Headers[document],Local_Functions[document]
 	local corrected,headers,functions,scopes=CorrectTokens(document,changes,ast,oldHeaders,oldFunctions,DocumentScopes[document])
 	DocumentScopes[document]=scopes
+	local synced=SyncedMacroScopes[document]
+	if synced then SyncedMacroScopes[document]=if type(synced)=="string" and GetText(document)==synced then scopes else nil end
 	AST_[document],Local_Headers[document],Local_Functions[document]=corrected,headers,functions
-	if headers~=oldHeaders then ResolvedHeaders[document]=nil end
-	if functions~=oldFunctions then ResolvedFunctions[document]=nil end
+	if headers~=oldHeaders then
+		local previous=ResolvedHeaders[document]
+		if previous then
+			local current=ResolveDefinitions(headers)
+			local changed=false
+			for name,value in current do if previous[name]~=value then changed=true;break end end
+			if not changed then for name in previous do if current[name]==nil then changed=true;break end end end
+			if changed then ResolvedHeaders[document]=current end
+		end
+	end
+	if functions~=oldFunctions then
+		local previous=ResolvedFunctions[document]
+		if previous then
+			local current=ResolveDefinitions(functions,corrected,7)
+			local changed=false
+			for name,value in current do if previous[name]~=value then changed=true;break end end
+			if not changed then for name in previous do if current[name]==nil then changed=true;break end end end
+			if changed then ResolvedFunctions[document]=current end
+		end
+	end
 end)
 local TokenOpenConnection = Connect(ScriptEditorService.TextDocumentDidOpen,function(document:ScriptDocument):()
 	if IsCommandBar(document) then return end
@@ -2923,9 +3014,13 @@ local TokenOpenConnection = Connect(ScriptEditorService.TextDocumentDidOpen,func
 	AST_[document],Local_Headers[document],Local_Functions[document],DocumentScopes[document]=ast,headers,functions,scopes
 end)
 local TokenCloseConnection = Connect(ScriptEditorService.TextDocumentDidClose,function(document:ScriptDocument):()
+	AnalysisResponses[document]=nil
+	AnalysisWorkers[document]=nil
+	AnalysisDirty[document]=nil
 	DocumentMacros[document]=nil
 	DocumentMacroSources[document]=nil
 	DocumentScopes[document]=nil
+	SyncedMacroScopes[document]=nil
 	ResolvedHeaders[document]=nil
 	ResolvedFunctions[document]=nil
 	AST_[document]=nil
@@ -2939,7 +3034,7 @@ for _,value in GetScriptDocuments(ScriptEditorService) do
 	AST_[document],Local_Headers[document],Local_Functions[document],DocumentScopes[document]=ast,headers,functions,scopes
 end
 
-local MacroReport:((ScriptDocument,number,string,string,string,{[string]:string},LintRows?)->())?=nil
+local MacroReport:((ScriptDocument,number,number,string,string,string,{[string]:string},LintRows?)->())?=nil
 local GetMacro=function(key:string,localSource:string?,document:ScriptDocument?):MacroRun
 	local moduleSource=localSource or Function_List_Code[key]
 	if not moduleSource then error("[Include] Function <"..key.."> not found",0) end
@@ -2974,29 +3069,29 @@ local GetMacro=function(key:string,localSource:string?,document:ScriptDocument?)
 	end
 	return run
 end
-local MacroNamespace=function(sources:{[string]:string},localScope:boolean,document:ScriptDocument?):MacroFunctions
+local MacroNamespace=function(sources:{[string]:string},localScope:boolean,document:ScriptDocument?,returns:boolean):MacroFunctions
 	local namespace:MacroFunctions={}
 	for name,source in sources do
-		namespace[name]=function(value,headers,local_headers,global_functions,local_functions,env)
+		namespace[name]=function(value,headers,local_headers,global_functions,local_functions,env,apply)
 			local run=GetMacro(name,if localScope then source else nil,document)
-			local success,result,lint=pcall(run,value,headers,local_headers,global_functions,local_functions,env)
+			local success,result,lint=pcall(run,value,headers,local_headers,global_functions,local_functions,env,if apply==nil then returns else apply)
 			if not success then error("[Include] Function <"..name..">: "..(if type(result)=="string" then result::string elseif type(result)=="number" or type(result)=="boolean" or type(result)=="nil" then tostring(result) else "Non-string error ("..type(result)..")"),0) end
 			return result,lint
 		end
 	end
 	return namespace
 end
-local RunMacro = function(key:string,argument:string?,headers:{[string]:string},functions:{[string]:string},document:ScriptDocument?,line:number,ordinal:number?,environment:MacroEnvironment?,globalCalls:MacroFunctions?,localCalls:MacroFunctions?):(string?,LintRows?)
+local RunMacro = function(key:string,argument:string?,headers:{[string]:string},functions:{[string]:string},document:ScriptDocument?,line:number,ordinal:number?,macroIndex:number,returns:boolean,environment:MacroEnvironment?,globalCalls:MacroFunctions?,localCalls:MacroFunctions?):(string?,LintRows?)
 	local localSource=functions[key]
 	local moduleSource=localSource or Function_List_Code[key]
 	if not moduleSource then error("[Include] Function <"..key.."> not found at line "..line,0) end
 	local run=GetMacro(key,localSource,document)
-	local success,result,lint=pcall(run,argument,Header_List_Code,headers,globalCalls or MacroNamespace(Function_List_Code,false,document),localCalls or MacroNamespace(functions,true,document),environment or {})
+	local success,result,lint=pcall(run,argument,Header_List_Code,headers,globalCalls or MacroNamespace(Function_List_Code,false,document,returns),localCalls or MacroNamespace(functions,true,document,returns),environment or {},returns)
 	local failure:string?=nil
 	if not success then failure="[Include] Function <"..key.."> at line "..line..": "..(if type(result)=="string" then result::string elseif type(result)=="number" or type(result)=="boolean" or type(result)=="nil" then tostring(result) else "Non-string error ("..type(result)..")")
 	elseif result~=nil and type(result)~="string" then failure="[Include] Function <"..key.."> must return a string or nil" end
 	local report=MacroReport
-	if ScriptAnalisis_bool and document and ordinal and report then report(document,ordinal,key,argument or "",moduleSource,headers,if failure then {{1,#(argument or ""),Enum.Severity.Error,failure}} else lint) end
+	if ScriptAnalisis_bool and document and ordinal and report then report(document,ordinal,macroIndex,key,argument or "",moduleSource,headers,if failure then {{1,#(argument or ""),Enum.Severity.Error,failure}} else lint) end
 	if failure then error(failure,0) end
 	return result,lint
 end
@@ -3020,9 +3115,10 @@ local UpdateInclude = function(source:string,ast:buffer,headerDefinitions:Defini
 	end
 	local output={}
 	local environment:MacroEnvironment={}
-	local globalCalls=MacroNamespace(Function_List_Code,false,document)
-	local localCalls=MacroNamespace(functions,true,document)
+	local globalCalls=MacroNamespace(Function_List_Code,false,document,true)
+	local localCalls=MacroNamespace(functions,true,document,true)
 	local cursor=1
+	local macroIndex=0
 	for p=firstDirective,4+(buffer.readu32(ast,0)-1)*25,25 do
 		local kind=buffer.readu8(ast,p)
 		if kind<5 then continue end
@@ -3033,39 +3129,40 @@ local UpdateInclude = function(source:string,ast:buffer,headerDefinitions:Defini
 		local marker=string.sub(source,open,content-1)
 		local last=buffer.readu32(ast,p+13)
 		if last==0 then error("[Include] Unterminated directive at line "..line,0) end
-		if kind==6 or functionDefinitions[((p-4)//25+1)*2] then continue end
+		if kind==6 or (kind==10 and scopes and scopes[((p-4)//25+1)*16+8]~=nil) or functionDefinitions[((p-4)//25+1)*2] then continue end
 		local _,wordEnd=string.find(marker,"#[%a_]+")
 		--#func<Inline>(ReadName;source=marker;offset=(wordEnd or 0)+1;first=nameFirst;last=nameEnd)
 		local _,nameFirst=string.find(marker,"^[ \t]*<",(wordEnd or 0)+1)
 		local nameEnd:number?=nil
 		if nameFirst then
-			local nameFirstDepth=1
-			local nameFirstCursor=nameFirst+1
-			while true do
-				local nameFirstMark=string.find(marker,"[<>\r\n]",nameFirstCursor)
-				if not nameFirstMark then break end
-				local nameFirstByte=string.byte(marker,nameFirstMark)
-				if nameFirstByte==60 then nameFirstDepth+=1
-				elseif nameFirstByte==62 then
-					nameFirstDepth-=1
-					if nameFirstDepth==0 then nameEnd=nameFirstMark;break end
-				else break end
-				nameFirstCursor=nameFirstMark+1
-			end
+		 local nameFirstDepth=1
+		 local nameFirstCursor=nameFirst+1
+		 while true do
+		  local nameFirstMark=string.find(marker,"[<>\r\n]",nameFirstCursor)
+		  if not nameFirstMark then break end
+		  local nameFirstByte=string.byte(marker,nameFirstMark)
+		  if nameFirstByte==60 then nameFirstDepth+=1
+		  elseif nameFirstByte==62 then
+		   nameFirstDepth-=1
+		   if nameFirstDepth==0 then nameEnd=nameFirstMark;break end
+		  else break end
+		  nameFirstCursor=nameFirstMark+1
+		 end
 		end
 		--\func
 		local key=if nameFirst and nameEnd then string.sub(marker,nameFirst+1,nameEnd-1) else nil
-		local macro=kind==7
+		local macro=kind==7 or kind==11
 		local argument:string?=nil
 		if macro then
-			argument=if scopes then scopes[((p-4)//25+1)*16]::string elseif nameEnd then string.match(marker,"^[ \t]*%((.*)%)",nameEnd+1) or "" else nil
+			argument=if scopes then scopes[((p-4)//25+1)*16]::string elseif kind==11 then string.sub(source,content,lines[last]+buffer.readu32(ast,p+17)-2) elseif nameEnd then string.match(marker,"^[ \t]*%((.*)%)",nameEnd+1) or "" else nil
 			if scopes and scopes[((p-4)//25+1)*16+4]~=1 then error("[Include] Invalid macro argument or linter binding at line "..line,0) end
 		end
 		if not key then error("[Include] Unmatched closing directive at line "..line,0) end
 		if key=="" then continue end --Explicit Empty (none) blocks retain their contents.
 		local expanded:string
 		if macro then
-			local result=RunMacro(key,if scopes and scopes[((p-4)//25+1)*16+5]==0 then nil else argument,headers,functions,document,line,(p-4)//25+1,environment,globalCalls,localCalls)
+			macroIndex+=1
+			local result=RunMacro(key,if scopes and scopes[((p-4)//25+1)*16+5]==0 then nil else argument,headers,functions,document,line,(p-4)//25+1,macroIndex,true,environment,globalCalls,localCalls)
 			expanded=result or ""
 		else
 			expanded=headers[key] or Header_List_Code[key]
@@ -3076,6 +3173,10 @@ local UpdateInclude = function(source:string,ast:buffer,headerDefinitions:Defini
 		table.insert(output,string.sub(source,cursor,content-1))
 		if string.sub(marker,1,4)=="--[[" or string.find(marker,"^%-%-%[=+%[") then
 			table.insert(output,expanded)
+		elseif kind==11 then
+			if string.byte(expanded,1)~=10 and string.byte(expanded,1)~=13 then table.insert(output,"\n") end
+			table.insert(output,expanded)
+			if #expanded>0 and not string.find(expanded,"\n[ \t]*$") then table.insert(output,"\n"..(string.match(string.sub(source,lines[last],endContent-1),"^[ \t]*") or "")) end
 		else
 			local indent=string.match(string.sub(source,lines[line],open-1),"^[ \t]*")::string
 			if expanded=="" then table.insert(output,"\n"..indent)
@@ -3091,7 +3192,7 @@ local UpdateInclude = function(source:string,ast:buffer,headerDefinitions:Defini
 	end
 	table.insert(output,string.sub(source,cursor))
 	local report=MacroReport
-	if ScriptAnalisis_bool and document and report then report(document,0,"","","",headers,nil) end
+	if ScriptAnalisis_bool and document and report then report(document,0,macroIndex,"","","",headers,nil) end
 	return table.concat(output)
 end
 
@@ -3108,22 +3209,43 @@ local UpdateAsyncCode = function(doc:ScriptDocument?,target:LuaSourceContainer):
 		local _,_
 		ast,headers,functions,_,_,scopes=ScanAST(source,1,1)
 	end
+	if doc and AST_[doc] then
+		SyncedMacroScopes[doc]=source
+		AnalysisResponses[doc]=nil
+		if AnalysisWorkers[doc] then AnalysisDirty[doc]=true end
+	end
 	local success,expanded=pcall(UpdateInclude,source,ast,headers,functions,doc,scopes)
-	if not success then warn(expanded,target);return false end
-	if expanded==source then return true end
+	if doc then
+		AnalysisResponses[doc]=nil
+		if AnalysisWorkers[doc] then AnalysisDirty[doc]=true end
+	end
+	if not success then
+		if doc then SyncedMacroScopes[doc]=nil end
+		warn(expanded,target);return false
+	end
+	if expanded==source then
+		if doc and SyncedMacroScopes[doc]==source then SyncedMacroScopes[doc]=scopes end
+		return true
+	end
 	local applied=false
 	local saved,reason=pcall(UpdateSourceAsync,ScriptEditorService,target,function(current:string):string?
 		if current~=source then applied=false;return nil end
 		applied=true
+		if doc and AST_[doc] then SyncedMacroScopes[doc]=expanded end
 		return expanded
 	end)
-	if not saved then warn("[Include] "..tostring(reason),target);return false end
-	if not applied then warn("[Include] Source changed during expansion. Sync again",target);return false end
+	if not saved then
+		if doc then SyncedMacroScopes[doc]=nil end
+		warn("[Include] "..tostring(reason),target);return false
+	end
+	if not applied then
+		if doc then SyncedMacroScopes[doc]=nil end
+		warn("[Include] Source changed during expansion. Sync again",target);return false
+	end
 	return true
 end
 
 local FuncSyncScriptHeaders = function():(number,number)
-	local notify=LibraryChanged;if notify then notify() end
 	local seen={}::{[Instance]:boolean}
 	local updated=0
 	local failed=0
@@ -3215,7 +3337,7 @@ AutoCompletionCallback = function(request:Request,response:Response):Response
 	end
 	local keyword=word::string
 	local suffix=tail::string
-	if string.find("include",keyword,1,true)~=1 and string.find("header",keyword,1,true)~=1 and string.find("def_func",keyword,1,true)~=1 and string.find("def_autocomplete",keyword,1,true)~=1 and string.find("def_linter",keyword,1,true)~=1 and string.find("func",keyword,1,true)~=1 then return response end
+	if string.find("include",keyword,1,true)~=1 and string.find("header",keyword,1,true)~=1 and string.find("def_func",keyword,1,true)~=1 and string.find("def_autocomplete",keyword,1,true)~=1 and string.find("def_linter",keyword,1,true)~=1 and string.find("func",keyword,1,true)~=1 and string.find("copy",keyword,1,true)~=1 and string.find("live",keyword,1,true)~=1 then return response end
 	for p=4,4+(buffer.readu32(ast,0)-1)*25,25 do
 		local first=buffer.readu32(ast,p+1)
 		if first>lineNumber then break end
@@ -3258,25 +3380,25 @@ AutoCompletionCallback = function(request:Request,response:Response):Response
 	local _,nameFirst=string.find(suffix,"^[ \t]*<",1)
 	local nameEnd:number?=nil
 	if nameFirst then
-		local nameFirstDepth=1
-		local nameFirstCursor=nameFirst+1
-		while true do
-			local nameFirstMark=string.find(suffix,"[<>\r\n]",nameFirstCursor)
-			if not nameFirstMark then break end
-			local nameFirstByte=string.byte(suffix,nameFirstMark)
-			if nameFirstByte==60 then nameFirstDepth+=1
-			elseif nameFirstByte==62 then
-				nameFirstDepth-=1
-				if nameFirstDepth==0 then nameEnd=nameFirstMark;break end
-			else break end
-			nameFirstCursor=nameFirstMark+1
-		end
+	 local nameFirstDepth=1
+	 local nameFirstCursor=nameFirst+1
+	 while true do
+	  local nameFirstMark=string.find(suffix,"[<>\r\n]",nameFirstCursor)
+	  if not nameFirstMark then break end
+	  local nameFirstByte=string.byte(suffix,nameFirstMark)
+	  if nameFirstByte==60 then nameFirstDepth+=1
+	  elseif nameFirstByte==62 then
+	   nameFirstDepth-=1
+	   if nameFirstDepth==0 then nameEnd=nameFirstMark;break end
+	  else break end
+	  nameFirstCursor=nameFirstMark+1
+	 end
 	end
 	--\func
 	local hasName=nameFirst~=nil and nameEnd==nil or not nameFirst and string.find(suffix,"^[ \t]+[^<>]*$")~=nil
-	if (keyword=="include" or keyword=="func") and hasName then
+	if (keyword=="include" or keyword=="func" or keyword=="live") and hasName then
 		local range={start={line=lineNumber,character=comment+#prefix+#keyword},["end"]={line=lineNumber,character=character}}
-		local macro=keyword=="func"
+		local macro=keyword=="func" or keyword=="live"
 		local resolved=if macro then ResolvedFunctions else ResolvedHeaders
 		local names=resolved[doc]
 		if not names then
@@ -3290,20 +3412,20 @@ AutoCompletionCallback = function(request:Request,response:Response):Response
 			for name,code in entries do
 				if scope==2 and names[name]~=nil then continue end
 				local text=" <"..name..">"
-				if macro then text..="(argument)" end
+				if keyword=="func" then text..="(argument)" end
 				local body=if macro then "" else code
 				if inline then text..="]]"..body.."--[[\\"..keyword.."]]"
 				else text..="\n"..indent..(if body=="" or indent=="" then body else (string.gsub(body,"\n","\n"..indent))).."\n"..indent.."--\\"..keyword end
 				table.insert(response.items,{label="<"..name..">",kind=Enum.CompletionItemKind.Value,tags={Enum.CompletionItemTag.TypeCorrect},preselect=true,detail=if macro then "Function" else "Header",documentation={value=origin.." "..name..(if macro then " function" else " file")},codeSample=code,textEdit={insert=range,replace=range,newText=text}})
 			end
 		end
-		local empty=" <>"..(if macro then "()" else "")
+		local empty=" <>"..(if keyword=="func" then "()" else "")
 		if inline then empty..="]]--[[\\"..keyword.."]]"
 		else empty..="\n"..indent.."\n"..indent.."--\\"..keyword end
 		table.insert(response.items,{label="Empty (none)",kind=Enum.CompletionItemKind.Value,detail="Unbound block; Sync preserves its contents",textEdit={insert=range,replace=range,newText=empty}})
 		return response
 	end
-	if suffix~="" and not ((keyword=="header" or (keyword=="def_func" or keyword=="def") or keyword=="def_autocomplete" or keyword=="def_linter") and hasName) then return response end
+	if suffix~="" and not ((keyword=="header" or keyword=="copy" or (keyword=="def_func" or keyword=="def") or keyword=="def_autocomplete" or keyword=="def_linter") and hasName) then return response end
 	local typed=if hasName then string.match(suffix,"^[ \t]*<[ \t]*(.*)$") or string.match(suffix,"^[ \t]+([^<>]*)$") else nil
 	local range={start={line=lineNumber,character=comment},["end"]={line=lineNumber,character=character}}
 	local keywordLength=#keyword
@@ -3312,16 +3434,24 @@ AutoCompletionCallback = function(request:Request,response:Response):Response
 		local text=prefix.."include "
 		table.insert(response.items,{label="include",kind=Enum.CompletionItemKind.Keyword,preselect=true,detail="Include Keyword",documentation={value="Sync up code field"},codeSample="--#include <MyHeader>\n\tlocal function MyPrint(val:string):()\n\t\tprint(val)\n\tend\n\t--\\include",textEdit={insert=range,replace=range,newText=text}})
 	end
+	if string.sub("copy",1,keywordLength)==keyword then
+		local text=prefix.."copy <"..name..">"..(if inline then "]]--[[\\copy]]" else "\n"..indent.."\n"..indent.."--\\copy")
+		table.insert(response.items,{label="copy",kind=Enum.CompletionItemKind.Keyword,preselect=true,detail="Copy Keyword",documentation={value="Register executable code as a local header"},codeSample=if inline then "--[[#copy <SharedConstants>]]local MAX_PLAYERS=16--[[\\copy]]" else "--#copy <SharedConstants>\n\tlocal MAX_PLAYERS=16\n\t--\\copy",textEdit={insert=range,replace=range,newText=text}})
+	end
+	if string.sub("live",1,keywordLength)==keyword then
+		local text=prefix.."live "
+		table.insert(response.items,{label="live",kind=Enum.CompletionItemKind.Keyword,preselect=true,detail="Live Keyword",documentation={value="Pass executable code to a macro function on Sync"},codeSample=if inline then "--[[#live <Optimize>]]local SIZE=2 * 8--[[\\live]]" else "--#live <Optimize>\n\tlocal SIZE=2 * 8\n\t--\\live",textEdit={insert=range,replace=range,newText=text}})
+	end
 	if not inline and string.sub("header",1,keywordLength)==keyword then
 		local text=prefix.."header ".."<"..name..">\n"..indent.."--[[\n"..indent.."\n"..indent.."]]"
 		table.insert(response.items,{label="header",kind=Enum.CompletionItemKind.Keyword,preselect=true,detail="Local Header Keyword",documentation={value="Per script custom header"},codeSample=text,textEdit={insert=range,replace=range,newText=text}})
 	end
 	if not inline and string.sub("def",1,keywordLength)==keyword then
-		local text=prefix.."def <"..name..">(value,headers,local_headers,global_functions,local_functions,env)\n"..indent.."--[[\n"..indent.."return \"Lol \"..(value or \"\")\n"..indent.."]]"
+		local text=prefix.."def <"..name..">(value,headers,local_headers,global_functions,local_functions,env,returns)\n"..indent.."--[[\n"..indent.."return \"Lol \"..(value or \"\")\n"..indent.."]]"
 		table.insert(response.items,{label="def",kind=Enum.CompletionItemKind.Keyword,preselect=true,detail="Local Function Keyword",documentation={value="Per script custom function"},codeSample=text,textEdit={insert=range,replace=range,newText=text}})
 	end
 	if not inline and string.sub("def_func",1,keywordLength)==keyword then
-		local text=prefix.."def_func <"..name..">(value,headers,local_headers,global_functions,local_functions,env)\n"..indent.."--[[\n"..indent.."return \"Lol \"..(value or \"\")\n"..indent.."]]"
+		local text=prefix.."def_func <"..name..">(value,headers,local_headers,global_functions,local_functions,env,returns)\n"..indent.."--[[\n"..indent.."return \"Lol \"..(value or \"\")\n"..indent.."]]"
 		table.insert(response.items,{label="def_func",kind=Enum.CompletionItemKind.Keyword,preselect=true,detail="Local Function Keyword",documentation={value="Per script custom function"},codeSample=text,textEdit={insert=range,replace=range,newText=text}})
 	end
 	if string.sub("func",1,keywordLength)==keyword then
@@ -3340,43 +3470,15 @@ AutoCompletionCallback = function(request:Request,response:Response):Response
 end
 
 --analisys
-type Request_Analysis = {
-	["script"]: LuaSourceContainer,
-}
-
-type Response_Analysis = {
-	diagnostics:Diagnostics_Analysis_List
-}
-type Diagnostics_Analysis_List = {
-	[number]:Diagnostics_Analysis
-};
-type Diagnostics_Analysis = {
-	range: {
-		start: {
-			line: number,
-			character: number,
-		},
-		["end"]: {
-			line: number,
-			character: number,
-		},
-	},
-	code: string?,
-	message: string,
-	severity: Enum.Severity?,
-	codeDescription: { href: string }?,
-}
-
-
-
-
 local ProviderAnalysis:((LuaSourceContainer,ScriptDocument?,buffer,Definitions,Definitions,ScopeDefinitions,Diagnostics_Analysis_List)->())?=nil
 local ScriptAnalysisFunctionCallback = function(req:Request_Analysis):Response_Analysis
 	local target=req.script
 	local diagnostics:Diagnostics_Analysis_List={}
 	if not target then return {diagnostics=diagnostics} end
 	local doc=FindScriptDocument(ScriptEditorService,target)
-	local ast,headers,functions
+	local cached=if doc then AnalysisResponses[doc] else nil
+	if cached then return cached end
+	local ast:buffer,headers:Definitions,functions:Definitions
 	local scopes:ScopeDefinitions
 	local source:string?=nil
 	if doc and AST_[doc] then ast,headers,functions=AST_[doc],Local_Headers[doc],Local_Functions[doc]
@@ -3396,7 +3498,7 @@ local ScriptAnalysisFunctionCallback = function(req:Request_Analysis):Response_A
 		local kind=buffer.readu8(ast,p)
 		if kind<5 then continue end
 		local last=buffer.readu32(ast,p+13)
-		if last>0 and (kind==6 or kind>=7 and functions[((p-4)//25+1)*2]~=nil) then continue end
+		if last>0 and (kind==6 or (kind==10 and scopes[((p-4)//25+1)*16+8]~=nil) or kind>=7 and functions[((p-4)//25+1)*2]~=nil) then continue end
 		local first=buffer.readu32(ast,p+1)
 		local open=buffer.readu32(ast,p+5)
 		local content=buffer.readu32(ast,p+9)
@@ -3406,8 +3508,8 @@ local ScriptAnalysisFunctionCallback = function(req:Request_Analysis):Response_A
 		local code="Syntax Error"
 		local firstChar=open
 		local lastChar=math.max(open+1,content)
-		if kind==7 and scopes[((p-4)//25+1)*16+4]==-1 then message="Macro calls do not accept separate linter bindings"
-		elseif kind==7 and scopes[((p-4)//25+1)*16+4]==0 then message="Unfinished macro argument list"
+		if (kind==7 or kind==11) and scopes[((p-4)//25+1)*16+4]==-1 then message="Macro calls do not accept separate linter bindings"
+		elseif (kind==7 or kind==11) and scopes[((p-4)//25+1)*16+4]==0 then message="Unfinished macro argument list"
 		elseif last==0 then message="Unterminated preprocessor directive"
 		elseif last==first and buffer.readu32(ast,p+17)==content and buffer.readu32(ast,p+21)==content then
 			message="Closing directive has no matching opener"
@@ -3423,19 +3525,19 @@ local ScriptAnalysisFunctionCallback = function(req:Request_Analysis):Response_A
 			local _,nameStart=string.find(marker,"^[ \t]*<",nameOffset)
 			local nameEnd:number?=nil
 			if nameStart then
-				local nameStartDepth=1
-				local nameStartCursor=nameStart+1
-				while true do
-					local nameStartMark=string.find(marker,"[<>\r\n]",nameStartCursor)
-					if not nameStartMark then break end
-					local nameStartByte=string.byte(marker,nameStartMark)
-					if nameStartByte==60 then nameStartDepth+=1
-					elseif nameStartByte==62 then
-						nameStartDepth-=1
-						if nameStartDepth==0 then nameEnd=nameStartMark;break end
-					else break end
-					nameStartCursor=nameStartMark+1
-				end
+			 local nameStartDepth=1
+			 local nameStartCursor=nameStart+1
+			 while true do
+			  local nameStartMark=string.find(marker,"[<>\r\n]",nameStartCursor)
+			  if not nameStartMark then break end
+			  local nameStartByte=string.byte(marker,nameStartMark)
+			  if nameStartByte==60 then nameStartDepth+=1
+			  elseif nameStartByte==62 then
+			   nameStartDepth-=1
+			   if nameStartDepth==0 then nameEnd=nameStartMark;break end
+			  else break end
+			  nameStartCursor=nameStartMark+1
+			 end
 			end
 			--\func
 			local key=if nameStart and nameEnd then string.sub(marker,nameStart+1,nameEnd-1) else nil
@@ -3453,14 +3555,29 @@ local ScriptAnalysisFunctionCallback = function(req:Request_Analysis):Response_A
 		if message then table.insert(diagnostics,{range={start={line=first,character=firstChar},["end"]={line=first,character=lastChar}},code=code,message=message,severity=severity}) end
 	end
 	local providerAnalysis=ProviderAnalysis
-	if providerAnalysis then
-		--Cold provider compilation can yield. Keep it off Studio's analysis thread.
+	if providerAnalysis and (not doc or not AnalysisWorkers[doc]) then
+		--Only one provider pass may be in flight for an open document.
 		local extra:Diagnostics_Analysis_List={}
-		local worker=coroutine.create(providerAnalysis)
-		local success,reason=coroutine.resume(worker,target,doc,ast,headers,functions,scopes,extra)
+		local worker=coroutine.create(function():()
+			local success,reason=pcall(providerAnalysis,target,doc,ast,headers,functions,scopes,extra)
+			if doc and AnalysisWorkers[doc]==coroutine.running() then
+				if success and not AnalysisDirty[doc] then
+					local complete=table.clone(diagnostics)
+					table.move(extra,1,#extra,#complete+1,complete)
+					AnalysisResponses[doc]={diagnostics=complete}
+				end
+				AnalysisWorkers[doc]=nil;AnalysisDirty[doc]=nil
+			end
+			if not success then warn("[Include] Script analysis failed: "..tostring(reason),target) end
+		end)
+		if doc and AST_[doc] then AnalysisWorkers[doc]=worker end
+		local success,reason=coroutine.resume(worker)
 		if not success then
+			if doc then AnalysisWorkers[doc]=nil;AnalysisDirty[doc]=nil end
 			warn("[Include] Script analysis failed: "..tostring(reason),target)
 		elseif coroutine.status(worker)=="dead" then
+			local complete=if doc then AnalysisResponses[doc] else nil
+			if complete then return complete end
 			table.move(extra,1,#extra,#diagnostics+1,diagnostics)
 		end
 	end
@@ -3501,8 +3618,8 @@ AutoSave_Function = function():()
 	SaveThread = task.delay(SaveDelay,AutoSave_Function)
 	--#include<SaveData>
 	if CanSaveSettings then
-		local buff=Base64Encode(EncodingService,CompressBuffer(EncodingService,SerializeLibrary(),Enum.CompressionAlgorithm.Zstd))
-		SetSetting(plugin,"Include_Plugin_YS",buffer.tostring(buff))
+	 local buff=Base64Encode(EncodingService,CompressBuffer(EncodingService,SerializeLibrary(),Enum.CompressionAlgorithm.Zstd))
+	 SetSetting(plugin,"Include_Plugin_YS",buffer.tostring(buff))
 	end
 	--\include
 end
@@ -3681,10 +3798,10 @@ local ImportLibrary = function(input:string|buffer,Merge:boolean,skipConflicts:b
 			if type(decoded.AutoSave)~="boolean" or type(decoded.Analysis)~="boolean" or type(decoded.VolumeEnabled)~="boolean" or type(decoded.Headers)~="table" then error("Invalid library settings",0) end
 			if type(decoded.Functions)~="table" or type(decoded.AutoCompleters)~="table" or type(decoded.Linters)~="table" then error("Invalid provider/function list",0) end
 			for section=1,4 do
-				local entries=if section==1 then decoded.Headers elseif section==2 then decoded.Functions elseif section==3 then decoded.AutoCompleters else decoded.Linters
-				for _,entry in entries do
-					if type(entry)~="table" or type(entry.Title)~="string" or #entry.Title==0 or #entry.Title>255 or not utf8.len(entry.Title) or string.find(entry.Title,"[\r\n]") or string.find(entry.Title,"[<>]") and not string.find("<"..entry.Title..">","^%b<>$") or type(entry.Code)~="string" or not utf8.len(entry.Code) then error("Invalid library entry",0) end
-				end
+			 local entries=if section==1 then decoded.Headers elseif section==2 then decoded.Functions elseif section==3 then decoded.AutoCompleters else decoded.Linters
+			 for _,entry in entries do
+			  if type(entry)~="table" or type(entry.Title)~="string" or #entry.Title==0 or #entry.Title>255 or not utf8.len(entry.Title) or string.find(entry.Title,"[\r\n]") or string.find(entry.Title,"[<>]") and not string.find("<"..entry.Title..">","^%b<>$") or type(entry.Code)~="string" or not utf8.len(entry.Code) then error("Invalid library entry",0) end
+			 end
 			end
 			--\include
 			return decoded
@@ -3759,17 +3876,17 @@ local ImportLibrary = function(input:string|buffer,Merge:boolean,skipConflicts:b
 			local folded=string.lower(name)
 			local old=lower[folded]
 			if old then
-				if skipConflicts then continue end
-				local rows=LibraryRows[kind]
-				local row=rows[old]
-				BrightText_Header_Labels[row]=nil
-				Destroy(row)
-				local view=LibraryEditors[kind][old]
-				if view then Destroy(view) end
-				rows[old]=nil
-				LibrarySources[kind][old]=nil
-				lower[folded]=nil
-				LibraryCount[kind]-=1
+			 if skipConflicts then continue end
+			 local rows=LibraryRows[kind]
+			 local row=rows[old]
+			 BrightText_Header_Labels[row]=nil
+			 Destroy(row)
+			 local view=LibraryEditors[kind][old]
+			 if view then Destroy(view) end
+			 rows[old]=nil
+			 LibrarySources[kind][old]=nil
+			 lower[folded]=nil
+			 LibraryCount[kind]-=1
 			end
 			RegisterHeader(name,buffer.readstring(buff,first+1+nameLength,ending-first-1-nameLength),kind)
 		end
@@ -3785,17 +3902,17 @@ local ImportLibrary = function(input:string|buffer,Merge:boolean,skipConflicts:b
 				local folded=string.lower(name)
 				local old=lower[folded]
 				if old then
-					if skipConflicts then continue end
-					local rows=LibraryRows[kind]
-					local row=rows[old]
-					BrightText_Header_Labels[row]=nil
-					Destroy(row)
-					local view=LibraryEditors[kind][old]
-					if view then Destroy(view) end
-					rows[old]=nil
-					LibrarySources[kind][old]=nil
-					lower[folded]=nil
-					LibraryCount[kind]-=1
+				 if skipConflicts then continue end
+				 local rows=LibraryRows[kind]
+				 local row=rows[old]
+				 BrightText_Header_Labels[row]=nil
+				 Destroy(row)
+				 local view=LibraryEditors[kind][old]
+				 if view then Destroy(view) end
+				 rows[old]=nil
+				 LibrarySources[kind][old]=nil
+				 lower[folded]=nil
+				 LibraryCount[kind]-=1
 				end
 				--\include
 				RegisterHeader(name,entry.Code,kind)
@@ -4147,6 +4264,7 @@ local Unload = function():()
 	table.clear(DocumentMacroSources)
 	table.clear(MacroCache)
 	table.clear(MacroSources)
+	table.clear(AnalysisResponses);table.clear(AnalysisWorkers);table.clear(AnalysisDirty)
 	table.clear(AST_)
 	table.clear(DocumentScopes)
 	table.clear(ResolvedHeaders)
@@ -4171,8 +4289,8 @@ local Unload = function():()
 	Destroy(toolbar)
 	--#include<SaveData>
 	if CanSaveSettings then
-		local buff=Base64Encode(EncodingService,CompressBuffer(EncodingService,SerializeLibrary(),Enum.CompressionAlgorithm.Zstd))
-		SetSetting(plugin,"Include_Plugin_YS",buffer.tostring(buff))
+	 local buff=Base64Encode(EncodingService,CompressBuffer(EncodingService,SerializeLibrary(),Enum.CompressionAlgorithm.Zstd))
+	 SetSetting(plugin,"Include_Plugin_YS",buffer.tostring(buff))
 	end
 	--\include
 end
@@ -4303,26 +4421,26 @@ end)]====]
 		Connect(top.MouseEnter,function():() top.BackgroundColor3=hover end)
 		Connect(top.MouseLeave,function():() top.BackgroundColor3=normal;if heldArrow==top then Stop() end end)
 		Connect(top.InputBegan,function(input:InputObject):()
-			if input.UserInputType~=Enum.UserInputType.MouseButton1 then return end
-			Stop();heldArrow=top;Set(Headers_List.CanvasPosition.Y-50)
-			local elapsed=-0.25
-			Capture(input,function(delta:number):()
-				elapsed+=delta
-				if elapsed>=0.07 then elapsed%=0.07;Set(Headers_List.CanvasPosition.Y-50) end
-			end)
+		 if input.UserInputType~=Enum.UserInputType.MouseButton1 then return end
+		 Stop();heldArrow=top;Set(Headers_List.CanvasPosition.Y-50)
+		 local elapsed=-0.25
+		 Capture(input,function(delta:number):()
+		  elapsed+=delta
+		  if elapsed>=0.07 then elapsed%=0.07;Set(Headers_List.CanvasPosition.Y-50) end
+		 end)
 		end)
 		--\func
 		--#func<Inline>(ScrollbarArrow;arrow=bottom;step=+50)
 		Connect(bottom.MouseEnter,function():() bottom.BackgroundColor3=hover end)
 		Connect(bottom.MouseLeave,function():() bottom.BackgroundColor3=normal;if heldArrow==bottom then Stop() end end)
 		Connect(bottom.InputBegan,function(input:InputObject):()
-			if input.UserInputType~=Enum.UserInputType.MouseButton1 then return end
-			Stop();heldArrow=bottom;Set(Headers_List.CanvasPosition.Y+50)
-			local elapsed=-0.25
-			Capture(input,function(delta:number):()
-				elapsed+=delta
-				if elapsed>=0.07 then elapsed%=0.07;Set(Headers_List.CanvasPosition.Y+50) end
-			end)
+		 if input.UserInputType~=Enum.UserInputType.MouseButton1 then return end
+		 Stop();heldArrow=bottom;Set(Headers_List.CanvasPosition.Y+50)
+		 local elapsed=-0.25
+		 Capture(input,function(delta:number):()
+		  elapsed+=delta
+		  if elapsed>=0.07 then elapsed%=0.07;Set(Headers_List.CanvasPosition.Y+50) end
+		 end)
 		end)
 		--\func
 		local connections={
@@ -4391,6 +4509,9 @@ lintRevisions[@document@]=nil;lintHeaders[@document@]=nil;lintResults[@document@
 		--\func
 	end)
 	LibraryChanged=function():()
+		table.clear(SyncedMacroScopes)
+		table.clear(AnalysisResponses)
+		for document in AnalysisWorkers do AnalysisDirty[document]=true end
 		revision+=1
 		for name,source in globalCompleterSources do
 			if LibrarySources[3][name]~=source then
@@ -4425,7 +4546,7 @@ if lineTexts[@document@] then
 end
 if lintTexts[@document@] then
  for ordinal,text in lintTexts[@document@] do
-  if @scopes@[ordinal*16]~=text then
+  if ordinal>0 and @scopes@[ordinal*16]~=text then
    lintTexts[@document@][ordinal]=nil;lintResults[@document@][ordinal]=nil;lintCodes[@document@][ordinal]=nil
    lintNames[@document@][ordinal]=nil;lintOwners[@document@][ordinal]=nil;lintRevisions[@document@][ordinal]=nil;lintHeaders[@document@][ordinal]=nil
   end
@@ -4583,13 +4704,20 @@ end]====]
 --[====[if not lintTexts[@document@] then lintTexts[@document@]={};lintCodes[@document@]={};lintNames[@document@]={};lintRevisions[@document@]={};lintHeaders[@document@]={};lintResults[@document@]={};lintOwners[@document@]={} end
 lintTexts[@document@][@ordinal@]=@text@;lintCodes[@document@][@ordinal@]=@code@;lintNames[@document@][@ordinal@]=@name@
 lintRevisions[@document@][@ordinal@]=revision;lintHeaders[@document@][@ordinal@]=@dependency@;lintResults[@document@][@ordinal@]=@result@;lintOwners[@document@][@ordinal@]=@owner@]====]
-	MacroReport=function(document:ScriptDocument,ordinal:number,name:string,text:string,code:string,headers:{[string]:string},rows:LintRows?):()
+	MacroReport=function(document:ScriptDocument,ordinal:number,macroIndex:number,name:string,text:string,code:string,headers:{[string]:string},rows:LintRows?):()
 		local scopes=DocumentScopes[document]
 		if ordinal==0 then
 			if not AST_[document] or not scopes then return end
 			local order={}::{number}
 			for i=1,buffer.readu32(AST_[document],0) do
-				if scopes[i*16+4]==1 and scopes[i*16+8]~="" then table.insert(order,i*2+(scopes[i*16+5]::number)) end
+				if scopes[i*16+4]==1 and scopes[i*16+8]~="" then table.insert(order,scopes[i*16+5]::number) end
+			end
+			local previous=macroOrders[document]
+			if previous and lintTexts[document] then
+				for i=macroIndex+1,#previous do
+					local index=-i
+					lintTexts[document][index]=nil;lintResults[document][index]=nil;lintCodes[document][index]=nil;lintNames[document][index]=nil;lintOwners[document][index]=nil;lintRevisions[document][index]=nil;lintHeaders[document][index]=nil
+				end
 			end
 			macroOrders[document]=order;macroFunctionsSeen[document]=ResolvedFunctions[document]
 			return
@@ -4598,20 +4726,20 @@ lintRevisions[@document@][@ordinal@]=revision;lintHeaders[@document@][@ordinal@]
 		--#func<Inline>(PackLint;rows=rows;name=name;result=clean)
 		local clean:FlatLint=if rows then table.create(#rows*4)::FlatLint else {}
 		if rows then
-			for i=1,#rows do
-				local row=rows[i]
-				local index=(i-1)*4
-				clean[index+1]=row[1]
-				clean[index+2]=row[2]
-				clean[index+3]=row[3]
-				clean[index+4]=(row[4]::string?) or "Diagnostic from <"..name..">"
-			end
+		 for i=1,#rows do
+		  local row=rows[i]
+		  local index=(i-1)*4
+		  clean[index+1]=row[1]
+		  clean[index+2]=row[2]
+		  clean[index+3]=row[3]
+		  clean[index+4]=(row[4]::string?) or "Diagnostic from <"..name..">"
+		 end
 		end
 		--\func
-		--#func<Inline>(StoreLint;document=document;ordinal=ordinal;text=text;code=code;name=name;dependency=headers;owner=(if ResolvedFunctions[document] and ResolvedFunctions[document][name]~=nil then 1 else 0);result=clean)
+		--#func<Inline>(StoreLint;document=document;ordinal=(-macroIndex);text=text;code=code;name=name;dependency=headers;owner=(if ResolvedFunctions[document] and ResolvedFunctions[document][name]~=nil then 1 else 0);result=clean)
 		if not lintTexts[document] then lintTexts[document]={};lintCodes[document]={};lintNames[document]={};lintRevisions[document]={};lintHeaders[document]={};lintResults[document]={};lintOwners[document]={} end
-		lintTexts[document][ordinal]=text;lintCodes[document][ordinal]=code;lintNames[document][ordinal]=name
-		lintRevisions[document][ordinal]=revision;lintHeaders[document][ordinal]=headers;lintResults[document][ordinal]=clean;lintOwners[document][ordinal]=(if ResolvedFunctions[document] and ResolvedFunctions[document][name]~=nil then 1 else 0)
+		lintTexts[document][(-macroIndex)]=text;lintCodes[document][(-macroIndex)]=code;lintNames[document][(-macroIndex)]=name
+		lintRevisions[document][(-macroIndex)]=revision;lintHeaders[document][(-macroIndex)]=headers;lintResults[document][(-macroIndex)]=clean;lintOwners[document][(-macroIndex)]=(if ResolvedFunctions[document] and ResolvedFunctions[document][name]~=nil then 1 else 0)
 		--\func
 	end
 	--#header<AppendLint>
@@ -4649,20 +4777,20 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 		if not scopes then return false end
 		--#func<Inline>(PruneScopes;document=document;scopes=scopes)
 		if scopesSeen[document]~=scopes then
-			scopesSeen[document]=scopes
-			if lineTexts[document] then
-				for ordinal,text in lineTexts[document] do
-					if scopes[ordinal*16]~=text then lineTexts[document][ordinal]=nil;lineStarts[document][ordinal]=nil end
-				end
-			end
-			if lintTexts[document] then
-				for ordinal,text in lintTexts[document] do
-					if scopes[ordinal*16]~=text then
-						lintTexts[document][ordinal]=nil;lintResults[document][ordinal]=nil;lintCodes[document][ordinal]=nil
-						lintNames[document][ordinal]=nil;lintOwners[document][ordinal]=nil;lintRevisions[document][ordinal]=nil;lintHeaders[document][ordinal]=nil
-					end
-				end
-			end
+		scopesSeen[document]=scopes
+		if lineTexts[document] then
+		 for ordinal,text in lineTexts[document] do
+		  if scopes[ordinal*16]~=text then lineTexts[document][ordinal]=nil;lineStarts[document][ordinal]=nil end
+		 end
+		end
+		if lintTexts[document] then
+		 for ordinal,text in lintTexts[document] do
+		  if ordinal>0 and scopes[ordinal*16]~=text then
+		   lintTexts[document][ordinal]=nil;lintResults[document][ordinal]=nil;lintCodes[document][ordinal]=nil
+		   lintNames[document][ordinal]=nil;lintOwners[document][ordinal]=nil;lintRevisions[document][ordinal]=nil;lintHeaders[document][ordinal]=nil
+		  end
+		 end
+		end
 		end
 		--\func
 		local definitions=Local_Functions[document]
@@ -4686,15 +4814,15 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 			--#func<Inline>(LinesFor;document=document;ordinal=ordinal;text=text;lines=lines)
 			local lines:{number}
 			if document and lineTexts[document] and lineTexts[document][ordinal]==text then
-				lines=lineStarts[document][ordinal]
+			 lines=lineStarts[document][ordinal]
 			else
-				lines={1}
-				local nextLine=string.find(text,"\n",1,true)
-				while nextLine do table.insert(lines,nextLine+1);nextLine=string.find(text,"\n",nextLine+1,true) end
-				if document and AST_[document] then
-					if not lineTexts[document] then lineTexts[document]={};lineStarts[document]={} end
-					lineTexts[document][ordinal]=text;lineStarts[document][ordinal]=lines
-				end
+			lines={1}
+			local nextLine=string.find(text,"\n",1,true)
+			while nextLine do table.insert(lines,nextLine+1);nextLine=string.find(text,"\n",nextLine+1,true) end
+			if document and AST_[document] then
+			 if not lineTexts[document] then lineTexts[document]={};lineStarts[document]={} end
+			 lineTexts[document][ordinal]=text;lineStarts[document][ordinal]=lines
+			end
 			end
 			--\func
 			local localLine=request.position.line-baseLine+1
@@ -4706,25 +4834,25 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 			if not hasCodes then
 				--#func<Inline>(GetCodes;document=document;ast=ast;definitions=definitions;codes=codes)
 				if document and definitionsSeen[document]==definitions then
-					codes=localCodes[document]
+				 codes=localCodes[document]
 				else
-					codes={ResolveDefinitions(definitions,ast,8),ResolveDefinitions(definitions,ast,9)}
-					if document and AST_[document] then
-						definitionsSeen[document]=definitions;localCodes[document]=codes
-						local documentSources=localSources[document]
-						if documentSources then
-							local documentRuns,documentErrors=localProviderRuns[document],localErrors[document]
-							for providerKindIndex=1,2 do
-								local sources,runs,errors=documentSources[providerKindIndex],documentRuns[providerKindIndex],documentErrors[providerKindIndex]
-								local current=codes[providerKindIndex]
-								for providerName,source in sources do
-									if current[providerName]~=source then
-										runs[providerName]=nil;sources[providerName]=nil;errors[providerName]=nil
-									end
-								end
-							end
-						end
-					end
+				codes={ResolveDefinitions(definitions,ast,8),ResolveDefinitions(definitions,ast,9)}
+				if document and AST_[document] then
+				 definitionsSeen[document]=definitions;localCodes[document]=codes
+				 local documentSources=localSources[document]
+				 if documentSources then
+				  local documentRuns,documentErrors=localProviderRuns[document],localErrors[document]
+				  for providerKindIndex=1,2 do
+				   local sources,runs,errors=documentSources[providerKindIndex],documentRuns[providerKindIndex],documentErrors[providerKindIndex]
+				   local current=codes[providerKindIndex]
+				   for providerName,source in sources do
+				    if current[providerName]~=source then
+				     runs[providerName]=nil;sources[providerName]=nil;errors[providerName]=nil
+				    end
+				   end
+				  end
+				 end
+				end
 				end
 				--\func
 				hasCodes=true
@@ -4736,38 +4864,38 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 			local runSource=runLocalSource or LibrarySources[1+2][name]
 			local _providerCode:string=runSource or ""
 			if not runSource then
-				_failure="Provider not found"
+			 _failure="Provider not found"
 			else
-				local providerFunctions,sources,errors=globalCompleterRuns,globalCompleterSources,globalCompleterErrors
-				if 1==2 then providerFunctions,sources,errors=globalLinterRuns,globalLinterSources,globalLinterErrors end
-				local owner=if runLocalSource and document and AST_[document] then document else nil
-				local cacheable=not runLocalSource or owner~=nil
-				if owner then
-					if not localProviderRuns[owner] then localProviderRuns[owner]={{},{}};localSources[owner]={{},{}};localErrors[owner]={{},{}} end
-					providerFunctions=localProviderRuns[owner][1];sources=localSources[owner][1];errors=localErrors[owner][1]
-				end
-				if cacheable and sources[name]==_providerCode then
-					run=providerFunctions[name]
-					_failure=errors[name]
-				else
-					local providerModule=Instance.new("ModuleScript")
-					providerModule.Name=(if 1==1 then "Include auto completer: " else "Include linter: ")..name
-					providerModule.Archivable=false
-					providerModule.Parent=script
-					local success,result=pcall(UpdateSourceAsync,ScriptEditorService,providerModule,function():string
-						return if runLocalSource then "--!optimize 2\n".._providerCode else _providerCode
-					end)
-					if success then success,result=pcall(require,providerModule) end
-					Destroy(providerModule)
-					if not success then _failure=(if type(result)=="string" then result::string elseif type(result)=="number" or type(result)=="boolean" or type(result)=="nil" then tostring(result) else "Non-string error ("..type(result)..")")
-					elseif type(result)~="function" then _failure="Provider must return a function"
-					else run=result::ProviderRun end
-					if cacheable and (not owner or AST_[owner]) then
-						providerFunctions[name]=run
-						sources[name]=_providerCode
-						errors[name]=_failure
-					end
-				end
+			 local providerFunctions,sources,errors=globalCompleterRuns,globalCompleterSources,globalCompleterErrors
+			 if 1==2 then providerFunctions,sources,errors=globalLinterRuns,globalLinterSources,globalLinterErrors end
+			 local owner=if runLocalSource and document and AST_[document] then document else nil
+			 local cacheable=not runLocalSource or owner~=nil
+			 if owner then
+			  if not localProviderRuns[owner] then localProviderRuns[owner]={{},{}};localSources[owner]={{},{}};localErrors[owner]={{},{}} end
+			  providerFunctions=localProviderRuns[owner][1];sources=localSources[owner][1];errors=localErrors[owner][1]
+			 end
+			 if cacheable and sources[name]==_providerCode then
+			  run=providerFunctions[name]
+			  _failure=errors[name]
+			 else
+			  local providerModule=Instance.new("ModuleScript")
+			  providerModule.Name=(if 1==1 then "Include auto completer: " else "Include linter: ")..name
+			  providerModule.Archivable=false
+			  providerModule.Parent=script
+			  local success,result=pcall(UpdateSourceAsync,ScriptEditorService,providerModule,function():string
+			   return if runLocalSource then "--!optimize 2\n".._providerCode else _providerCode
+			  end)
+			  if success then success,result=pcall(require,providerModule) end
+			  Destroy(providerModule)
+			  if not success then _failure=(if type(result)=="string" then result::string elseif type(result)=="number" or type(result)=="boolean" or type(result)=="nil" then tostring(result) else "Non-string error ("..type(result)..")")
+			  elseif type(result)~="function" then _failure="Provider must return a function"
+			  else run=result::ProviderRun end
+			  if cacheable and (not owner or AST_[owner]) then
+			   providerFunctions[name]=run
+			   sources[name]=_providerCode
+			   errors[name]=_failure
+			  end
+			 end
 			end
 			--\func
 			if not run then return true end
@@ -4777,51 +4905,51 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 			local globalCompletersCodes={EmptyValues,EmptyValues}
 			local globalCompleters:Completers={}
 			for helperName in globalCompletersSources do
-				globalCompleters[helperName]=function(configValue,inputText,inputPosition,globalNamespace,localNamespace)
-					local helperRun:ProviderRun?=nil
-					local helperProblem:string?=nil
-					local helperRunLocalSource=globalCompletersCodes[1][helperName]
-					local helperRunSource=helperRunLocalSource or LibrarySources[1+2][helperName]
-					local helperCode:string=helperRunSource or ""
-					if not helperRunSource then
-						helperProblem="Provider not found"
-					else
-						local providerFunctions,sources,errors=globalCompleterRuns,globalCompleterSources,globalCompleterErrors
-						if 1==2 then providerFunctions,sources,errors=globalLinterRuns,globalLinterSources,globalLinterErrors end
-						local owner=if helperRunLocalSource and document and AST_[document] then document else nil
-						local cacheable=not helperRunLocalSource or owner~=nil
-						if owner then
-							if not localProviderRuns[owner] then localProviderRuns[owner]={{},{}};localSources[owner]={{},{}};localErrors[owner]={{},{}} end
-							providerFunctions=localProviderRuns[owner][1];sources=localSources[owner][1];errors=localErrors[owner][1]
-						end
-						if cacheable and sources[helperName]==helperCode then
-							helperRun=providerFunctions[helperName]
-							helperProblem=errors[helperName]
-						else
-							local providerModule=Instance.new("ModuleScript")
-							providerModule.Name=(if 1==1 then "Include auto completer: " else "Include linter: ")..helperName
-							providerModule.Archivable=false
-							providerModule.Parent=script
-							local success,result=pcall(UpdateSourceAsync,ScriptEditorService,providerModule,function():string
-								return if helperRunLocalSource then "--!optimize 2\n"..helperCode else helperCode
-							end)
-							if success then success,result=pcall(require,providerModule) end
-							Destroy(providerModule)
-							if not success then helperProblem=(if type(result)=="string" then result::string elseif type(result)=="number" or type(result)=="boolean" or type(result)=="nil" then tostring(result) else "Non-string error ("..type(result)..")")
-							elseif type(result)~="function" then helperProblem="Provider must return a function"
-							else helperRun=result::ProviderRun end
-							if cacheable and (not owner or AST_[owner]) then
-								providerFunctions[helperName]=helperRun
-								sources[helperName]=helperCode
-								errors[helperName]=helperProblem
-							end
-						end
-					end
-					if not helperRun then error(helperProblem or "Completer not found",0) end
-					local success,result=pcall(helperRun::CompleterRun,configValue,inputText,inputPosition,globalNamespace,localNamespace)
-					if not success then error((if type(result)=="string" then result::string elseif type(result)=="number" or type(result)=="boolean" or type(result)=="nil" then tostring(result) else "Non-string error ("..type(result)..")"),0) end
-					return result
-				end
+			 globalCompleters[helperName]=function(configValue,inputText,inputPosition,globalNamespace,localNamespace)
+			local helperRun:ProviderRun?=nil
+			local helperProblem:string?=nil
+			local helperRunLocalSource=globalCompletersCodes[1][helperName]
+			local helperRunSource=helperRunLocalSource or LibrarySources[1+2][helperName]
+			local helperCode:string=helperRunSource or ""
+			if not helperRunSource then
+			 helperProblem="Provider not found"
+			else
+			 local providerFunctions,sources,errors=globalCompleterRuns,globalCompleterSources,globalCompleterErrors
+			 if 1==2 then providerFunctions,sources,errors=globalLinterRuns,globalLinterSources,globalLinterErrors end
+			 local owner=if helperRunLocalSource and document and AST_[document] then document else nil
+			 local cacheable=not helperRunLocalSource or owner~=nil
+			 if owner then
+			  if not localProviderRuns[owner] then localProviderRuns[owner]={{},{}};localSources[owner]={{},{}};localErrors[owner]={{},{}} end
+			  providerFunctions=localProviderRuns[owner][1];sources=localSources[owner][1];errors=localErrors[owner][1]
+			 end
+			 if cacheable and sources[helperName]==helperCode then
+			  helperRun=providerFunctions[helperName]
+			  helperProblem=errors[helperName]
+			 else
+			  local providerModule=Instance.new("ModuleScript")
+			  providerModule.Name=(if 1==1 then "Include auto completer: " else "Include linter: ")..helperName
+			  providerModule.Archivable=false
+			  providerModule.Parent=script
+			  local success,result=pcall(UpdateSourceAsync,ScriptEditorService,providerModule,function():string
+			   return if helperRunLocalSource then "--!optimize 2\n"..helperCode else helperCode
+			  end)
+			  if success then success,result=pcall(require,providerModule) end
+			  Destroy(providerModule)
+			  if not success then helperProblem=(if type(result)=="string" then result::string elseif type(result)=="number" or type(result)=="boolean" or type(result)=="nil" then tostring(result) else "Non-string error ("..type(result)..")")
+			  elseif type(result)~="function" then helperProblem="Provider must return a function"
+			  else helperRun=result::ProviderRun end
+			  if cacheable and (not owner or AST_[owner]) then
+			   providerFunctions[helperName]=helperRun
+			   sources[helperName]=helperCode
+			   errors[helperName]=helperProblem
+			  end
+			 end
+			end
+			  if not helperRun then error(helperProblem or "Completer not found",0) end
+			  local success,result=pcall(helperRun::CompleterRun,configValue,inputText,inputPosition,globalNamespace,localNamespace)
+			  if not success then error((if type(result)=="string" then result::string elseif type(result)=="number" or type(result)=="boolean" or type(result)=="nil" then tostring(result) else "Non-string error ("..type(result)..")"),0) end
+			  return result
+			 end
 			end
 			--\func
 			--#func<Inline>(CompleterNamespace;namespace=localCompleters;sources=codes[1];document=document;codes=codes)
@@ -4829,51 +4957,51 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 			local localCompletersCodes=codes
 			local localCompleters:Completers={}
 			for helperName in localCompletersSources do
-				localCompleters[helperName]=function(configValue,inputText,inputPosition,globalNamespace,localNamespace)
-					local helperRun:ProviderRun?=nil
-					local helperProblem:string?=nil
-					local helperRunLocalSource=localCompletersCodes[1][helperName]
-					local helperRunSource=helperRunLocalSource or LibrarySources[1+2][helperName]
-					local helperCode:string=helperRunSource or ""
-					if not helperRunSource then
-						helperProblem="Provider not found"
-					else
-						local providerFunctions,sources,errors=globalCompleterRuns,globalCompleterSources,globalCompleterErrors
-						if 1==2 then providerFunctions,sources,errors=globalLinterRuns,globalLinterSources,globalLinterErrors end
-						local owner=if helperRunLocalSource and document and AST_[document] then document else nil
-						local cacheable=not helperRunLocalSource or owner~=nil
-						if owner then
-							if not localProviderRuns[owner] then localProviderRuns[owner]={{},{}};localSources[owner]={{},{}};localErrors[owner]={{},{}} end
-							providerFunctions=localProviderRuns[owner][1];sources=localSources[owner][1];errors=localErrors[owner][1]
-						end
-						if cacheable and sources[helperName]==helperCode then
-							helperRun=providerFunctions[helperName]
-							helperProblem=errors[helperName]
-						else
-							local providerModule=Instance.new("ModuleScript")
-							providerModule.Name=(if 1==1 then "Include auto completer: " else "Include linter: ")..helperName
-							providerModule.Archivable=false
-							providerModule.Parent=script
-							local success,result=pcall(UpdateSourceAsync,ScriptEditorService,providerModule,function():string
-								return if helperRunLocalSource then "--!optimize 2\n"..helperCode else helperCode
-							end)
-							if success then success,result=pcall(require,providerModule) end
-							Destroy(providerModule)
-							if not success then helperProblem=(if type(result)=="string" then result::string elseif type(result)=="number" or type(result)=="boolean" or type(result)=="nil" then tostring(result) else "Non-string error ("..type(result)..")")
-							elseif type(result)~="function" then helperProblem="Provider must return a function"
-							else helperRun=result::ProviderRun end
-							if cacheable and (not owner or AST_[owner]) then
-								providerFunctions[helperName]=helperRun
-								sources[helperName]=helperCode
-								errors[helperName]=helperProblem
-							end
-						end
-					end
-					if not helperRun then error(helperProblem or "Completer not found",0) end
-					local success,result=pcall(helperRun::CompleterRun,configValue,inputText,inputPosition,globalNamespace,localNamespace)
-					if not success then error((if type(result)=="string" then result::string elseif type(result)=="number" or type(result)=="boolean" or type(result)=="nil" then tostring(result) else "Non-string error ("..type(result)..")"),0) end
-					return result
-				end
+			 localCompleters[helperName]=function(configValue,inputText,inputPosition,globalNamespace,localNamespace)
+			local helperRun:ProviderRun?=nil
+			local helperProblem:string?=nil
+			local helperRunLocalSource=localCompletersCodes[1][helperName]
+			local helperRunSource=helperRunLocalSource or LibrarySources[1+2][helperName]
+			local helperCode:string=helperRunSource or ""
+			if not helperRunSource then
+			 helperProblem="Provider not found"
+			else
+			 local providerFunctions,sources,errors=globalCompleterRuns,globalCompleterSources,globalCompleterErrors
+			 if 1==2 then providerFunctions,sources,errors=globalLinterRuns,globalLinterSources,globalLinterErrors end
+			 local owner=if helperRunLocalSource and document and AST_[document] then document else nil
+			 local cacheable=not helperRunLocalSource or owner~=nil
+			 if owner then
+			  if not localProviderRuns[owner] then localProviderRuns[owner]={{},{}};localSources[owner]={{},{}};localErrors[owner]={{},{}} end
+			  providerFunctions=localProviderRuns[owner][1];sources=localSources[owner][1];errors=localErrors[owner][1]
+			 end
+			 if cacheable and sources[helperName]==helperCode then
+			  helperRun=providerFunctions[helperName]
+			  helperProblem=errors[helperName]
+			 else
+			  local providerModule=Instance.new("ModuleScript")
+			  providerModule.Name=(if 1==1 then "Include auto completer: " else "Include linter: ")..helperName
+			  providerModule.Archivable=false
+			  providerModule.Parent=script
+			  local success,result=pcall(UpdateSourceAsync,ScriptEditorService,providerModule,function():string
+			   return if helperRunLocalSource then "--!optimize 2\n"..helperCode else helperCode
+			  end)
+			  if success then success,result=pcall(require,providerModule) end
+			  Destroy(providerModule)
+			  if not success then helperProblem=(if type(result)=="string" then result::string elseif type(result)=="number" or type(result)=="boolean" or type(result)=="nil" then tostring(result) else "Non-string error ("..type(result)..")")
+			  elseif type(result)~="function" then helperProblem="Provider must return a function"
+			  else helperRun=result::ProviderRun end
+			  if cacheable and (not owner or AST_[owner]) then
+			   providerFunctions[helperName]=helperRun
+			   sources[helperName]=helperCode
+			   errors[helperName]=helperProblem
+			  end
+			 end
+			end
+			  if not helperRun then error(helperProblem or "Completer not found",0) end
+			  local success,result=pcall(helperRun::CompleterRun,configValue,inputText,inputPosition,globalNamespace,localNamespace)
+			  if not success then error((if type(result)=="string" then result::string elseif type(result)=="number" or type(result)=="boolean" or type(result)=="nil" then tostring(result) else "Non-string error ("..type(result)..")"),0) end
+			  return result
+			 end
 			end
 			--\func
 			local success,rows=pcall(run::CompleterRun,scopes[slot+10]::string?,text,cursor,globalCompleters,localCompleters)
@@ -4889,8 +5017,8 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 				--#func<Inline>(Locate;line=firstLine;character=firstCharacter;index=(from::number);lines=lines;baseLine=baseLine;baseCharacter=baseCharacter)
 				local firstLineLower,firstLineUpper=1,#lines
 				while firstLineLower<firstLineUpper do
-					local middle=(firstLineLower+firstLineUpper+1)//2
-					if lines[middle]<=(from::number) then firstLineLower=middle else firstLineUpper=middle-1 end
+				 local middle=(firstLineLower+firstLineUpper+1)//2
+				 if lines[middle]<=(from::number) then firstLineLower=middle else firstLineUpper=middle-1 end
 				end
 				local firstLine=baseLine+firstLineLower-1
 				local firstCharacter=(from::number)-lines[firstLineLower]+1+(if firstLineLower==1 then baseCharacter-1 else 0)
@@ -4898,8 +5026,8 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 				--#func<Inline>(Locate;line=lastLine;character=lastCharacter;index=((to::number)+1);lines=lines;baseLine=baseLine;baseCharacter=baseCharacter)
 				local lastLineLower,lastLineUpper=1,#lines
 				while lastLineLower<lastLineUpper do
-					local middle=(lastLineLower+lastLineUpper+1)//2
-					if lines[middle]<=((to::number)+1) then lastLineLower=middle else lastLineUpper=middle-1 end
+				 local middle=(lastLineLower+lastLineUpper+1)//2
+				 if lines[middle]<=((to::number)+1) then lastLineLower=middle else lastLineUpper=middle-1 end
 				end
 				local lastLine=baseLine+lastLineLower-1
 				local lastCharacter=((to::number)+1)-lines[lastLineLower]+1+(if lastLineLower==1 then baseCharacter-1 else 0)
@@ -4918,19 +5046,19 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 		local _,rootNameStart=string.find(before,"^[ \t]*<",(wordEnd or 0)+1)
 		local rootNameEnd:number?=nil
 		if rootNameStart then
-			local rootNameStartDepth=1
-			local rootNameStartCursor=rootNameStart+1
-			while true do
-				local rootNameStartMark=string.find(before,"[<>\r\n]",rootNameStartCursor)
-				if not rootNameStartMark then break end
-				local rootNameStartByte=string.byte(before,rootNameStartMark)
-				if rootNameStartByte==60 then rootNameStartDepth+=1
-				elseif rootNameStartByte==62 then
-					rootNameStartDepth-=1
-					if rootNameStartDepth==0 then rootNameEnd=rootNameStartMark;break end
-				else break end
-				rootNameStartCursor=rootNameStartMark+1
-			end
+		 local rootNameStartDepth=1
+		 local rootNameStartCursor=rootNameStart+1
+		 while true do
+		  local rootNameStartMark=string.find(before,"[<>\r\n]",rootNameStartCursor)
+		  if not rootNameStartMark then break end
+		  local rootNameStartByte=string.byte(before,rootNameStartMark)
+		  if rootNameStartByte==60 then rootNameStartDepth+=1
+		  elseif rootNameStartByte==62 then
+		   rootNameStartDepth-=1
+		   if rootNameStartDepth==0 then rootNameEnd=rootNameStartMark;break end
+		  else break end
+		  rootNameStartCursor=rootNameStartMark+1
+		 end
 		end
 		--\func
 		if not rootNameEnd then return false end
@@ -4944,19 +5072,19 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 			local _,bindingFirst=string.find(before,"^[ \t]*<",last::number)
 			local bindingLast:number?=nil
 			if bindingFirst then
-				local bindingFirstDepth=1
-				local bindingFirstCursor=bindingFirst+1
-				while true do
-					local bindingFirstMark=string.find(before,"[<>\r\n]",bindingFirstCursor)
-					if not bindingFirstMark then break end
-					local bindingFirstByte=string.byte(before,bindingFirstMark)
-					if bindingFirstByte==60 then bindingFirstDepth+=1
-					elseif bindingFirstByte==62 then
-						bindingFirstDepth-=1
-						if bindingFirstDepth==0 then bindingLast=bindingFirstMark;break end
-					else break end
-					bindingFirstCursor=bindingFirstMark+1
-				end
+			 local bindingFirstDepth=1
+			 local bindingFirstCursor=bindingFirst+1
+			 while true do
+			  local bindingFirstMark=string.find(before,"[<>\r\n]",bindingFirstCursor)
+			  if not bindingFirstMark then break end
+			  local bindingFirstByte=string.byte(before,bindingFirstMark)
+			  if bindingFirstByte==60 then bindingFirstDepth+=1
+			  elseif bindingFirstByte==62 then
+			   bindingFirstDepth-=1
+			   if bindingFirstDepth==0 then bindingLast=bindingFirstMark;break end
+			  else break end
+			  bindingFirstCursor=bindingFirstMark+1
+			 end
 			end
 			--\func
 			if not bindingLast then
@@ -4982,25 +5110,25 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 		if not hasCodes then
 			--#func<Inline>(GetCodes;document=document;ast=ast;definitions=definitions;codes=codes)
 			if document and definitionsSeen[document]==definitions then
-				codes=localCodes[document]
+			 codes=localCodes[document]
 			else
-				codes={ResolveDefinitions(definitions,ast,8),ResolveDefinitions(definitions,ast,9)}
-				if document and AST_[document] then
-					definitionsSeen[document]=definitions;localCodes[document]=codes
-					local documentSources=localSources[document]
-					if documentSources then
-						local documentRuns,documentErrors=localProviderRuns[document],localErrors[document]
-						for providerKindIndex=1,2 do
-							local sources,runs,errors=documentSources[providerKindIndex],documentRuns[providerKindIndex],documentErrors[providerKindIndex]
-							local current=codes[providerKindIndex]
-							for providerName,source in sources do
-								if current[providerName]~=source then
-									runs[providerName]=nil;sources[providerName]=nil;errors[providerName]=nil
-								end
-							end
-						end
-					end
-				end
+			codes={ResolveDefinitions(definitions,ast,8),ResolveDefinitions(definitions,ast,9)}
+			if document and AST_[document] then
+			 definitionsSeen[document]=definitions;localCodes[document]=codes
+			 local documentSources=localSources[document]
+			 if documentSources then
+			  local documentRuns,documentErrors=localProviderRuns[document],localErrors[document]
+			  for providerKindIndex=1,2 do
+			   local sources,runs,errors=documentSources[providerKindIndex],documentRuns[providerKindIndex],documentErrors[providerKindIndex]
+			   local current=codes[providerKindIndex]
+			   for providerName,source in sources do
+			    if current[providerName]~=source then
+			     runs[providerName]=nil;sources[providerName]=nil;errors[providerName]=nil
+			    end
+			   end
+			  end
+			 end
+			end
 			end
 			--\func
 			hasCodes=true
@@ -5011,19 +5139,19 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 		local _,bindingFirst=string.find(line,"^[ \t]*<",(binding::number)+prefix-1)
 		local closing:number?=nil
 		if bindingFirst then
-			local bindingFirstDepth=1
-			local bindingFirstCursor=bindingFirst+1
-			while true do
-				local bindingFirstMark=string.find(line,"[<>\r\n]",bindingFirstCursor)
-				if not bindingFirstMark then break end
-				local bindingFirstByte=string.byte(line,bindingFirstMark)
-				if bindingFirstByte==60 then bindingFirstDepth+=1
-				elseif bindingFirstByte==62 then
-					bindingFirstDepth-=1
-					if bindingFirstDepth==0 then closing=bindingFirstMark;break end
-				else break end
-				bindingFirstCursor=bindingFirstMark+1
-			end
+		 local bindingFirstDepth=1
+		 local bindingFirstCursor=bindingFirst+1
+		 while true do
+		  local bindingFirstMark=string.find(line,"[<>\r\n]",bindingFirstCursor)
+		  if not bindingFirstMark then break end
+		  local bindingFirstByte=string.byte(line,bindingFirstMark)
+		  if bindingFirstByte==60 then bindingFirstDepth+=1
+		  elseif bindingFirstByte==62 then
+		   bindingFirstDepth-=1
+		   if bindingFirstDepth==0 then closing=bindingFirstMark;break end
+		  else break end
+		  bindingFirstCursor=bindingFirstMark+1
+		 end
 		end
 		--\func
 		local ending=if closing then closing+1 else request.position.character
@@ -5042,20 +5170,20 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 		if document and AST_[document] then
 			--#func<Inline>(PruneScopes;document=document;scopes=scopes)
 			if scopesSeen[document]~=scopes then
-				scopesSeen[document]=scopes
-				if lineTexts[document] then
-					for ordinal,text in lineTexts[document] do
-						if scopes[ordinal*16]~=text then lineTexts[document][ordinal]=nil;lineStarts[document][ordinal]=nil end
-					end
-				end
-				if lintTexts[document] then
-					for ordinal,text in lintTexts[document] do
-						if scopes[ordinal*16]~=text then
-							lintTexts[document][ordinal]=nil;lintResults[document][ordinal]=nil;lintCodes[document][ordinal]=nil
-							lintNames[document][ordinal]=nil;lintOwners[document][ordinal]=nil;lintRevisions[document][ordinal]=nil;lintHeaders[document][ordinal]=nil
-						end
-					end
-				end
+			scopesSeen[document]=scopes
+			if lineTexts[document] then
+			 for ordinal,text in lineTexts[document] do
+			  if scopes[ordinal*16]~=text then lineTexts[document][ordinal]=nil;lineStarts[document][ordinal]=nil end
+			 end
+			end
+			if lintTexts[document] then
+			 for ordinal,text in lintTexts[document] do
+			  if ordinal>0 and scopes[ordinal*16]~=text then
+			   lintTexts[document][ordinal]=nil;lintResults[document][ordinal]=nil;lintCodes[document][ordinal]=nil
+			   lintNames[document][ordinal]=nil;lintOwners[document][ordinal]=nil;lintRevisions[document][ordinal]=nil;lintHeaders[document][ordinal]=nil
+			  end
+			 end
+			end
 			end
 			--\func
 		end
@@ -5063,22 +5191,25 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 		local hasCodes=false
 		local headerValues=(if document then ResolvedHeaders[document] else nil) or ResolveDefinitions(headers)
 		local functionValues=(if document then ResolvedFunctions[document] else nil) or ResolveDefinitions(functions,ast,7)
+		local synced=if document then SyncedMacroScopes[document] else nil
+		local suppressMacros=synced==scopes or type(synced)=="string"
 		local order=if document then macroOrders[document] else nil
 		local count=0
-		local replay=order==nil or document~=nil and macroFunctionsSeen[document]~=functionValues
-		for i=1,buffer.readu32(ast,0) do
+		local replay=document~=nil and (order==nil or macroFunctionsSeen[document]~=functionValues)
+		for i=1,if document then buffer.readu32(ast,0) else 0 do
 			local slot=i*16
 			if scopes[slot+4]~=1 or scopes[slot+8]=="" then continue end
 			count+=1
 			local name=scopes[slot+8]::string
 			local code=functionValues[name] or Function_List_Code[name] or ""
-			if not document or not order or order[count]~=i*2+(scopes[slot+5]::number) or not lintTexts[document] or lintTexts[document][i]~=scopes[slot] or lintCodes[document][i]~=code or lintNames[document][i]~=name or lintOwners[document][i]~=(if functionValues[name]~=nil then 1 else 0) or lintRevisions[document][i]~=revision or lintHeaders[document][i]~=headerValues then replay=true end
+			if not document or not order or order[count]~=scopes[slot+5] or not lintTexts[document] or lintTexts[document][-count]~=scopes[slot] or lintCodes[document][-count]~=code or lintNames[document][-count]~=name or lintOwners[document][-count]~=(if functionValues[name]~=nil then 1 else 0) or lintRevisions[document][-count]~=revision or lintHeaders[document][-count]~=headerValues then replay=true end
 		end
 		if order and #order~=count then replay=true end
 		local environment:MacroEnvironment={}
-		local globalCalls=if replay then MacroNamespace(Function_List_Code,false,document) else nil
-		local localCalls=if replay then MacroNamespace(functionValues,true,document) else nil
+		local globalCalls=if replay and not suppressMacros then MacroNamespace(Function_List_Code,false,document,false) else nil
+		local localCalls=if replay and not suppressMacros then MacroNamespace(functionValues,true,document,false) else nil
 		local nextOrder=if replay then table.create(count)::{number} else nil
+		local macroIndex=0
 		for ordinal=1,buffer.readu32(ast,0) do
 			local slot=ordinal*16
 			local value=scopes[slot]
@@ -5107,25 +5238,25 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 				if not hasCodes then
 					--#func<Inline>(GetCodes;document=document;ast=ast;definitions=functions;codes=codes)
 					if document and definitionsSeen[document]==functions then
-						codes=localCodes[document]
+					 codes=localCodes[document]
 					else
-						codes={ResolveDefinitions(functions,ast,8),ResolveDefinitions(functions,ast,9)}
-						if document and AST_[document] then
-							definitionsSeen[document]=functions;localCodes[document]=codes
-							local documentSources=localSources[document]
-							if documentSources then
-								local documentRuns,documentErrors=localProviderRuns[document],localErrors[document]
-								for providerKindIndex=1,2 do
-									local sources,runs,errors=documentSources[providerKindIndex],documentRuns[providerKindIndex],documentErrors[providerKindIndex]
-									local current=codes[providerKindIndex]
-									for providerName,source in sources do
-										if current[providerName]~=source then
-											runs[providerName]=nil;sources[providerName]=nil;errors[providerName]=nil
-										end
-									end
-								end
-							end
-						end
+					codes={ResolveDefinitions(functions,ast,8),ResolveDefinitions(functions,ast,9)}
+					if document and AST_[document] then
+					 definitionsSeen[document]=functions;localCodes[document]=codes
+					 local documentSources=localSources[document]
+					 if documentSources then
+					  local documentRuns,documentErrors=localProviderRuns[document],localErrors[document]
+					  for providerKindIndex=1,2 do
+					   local sources,runs,errors=documentSources[providerKindIndex],documentRuns[providerKindIndex],documentErrors[providerKindIndex]
+					   local current=codes[providerKindIndex]
+					   for providerName,source in sources do
+					    if current[providerName]~=source then
+					     runs[providerName]=nil;sources[providerName]=nil;errors[providerName]=nil
+					    end
+					   end
+					  end
+					 end
+					end
 					end
 					--\func
 					hasCodes=true
@@ -5137,38 +5268,38 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 				local providerSource=providerLocalSource or LibrarySources[providerKind+2][name]
 				local source:string=providerSource or ""
 				if not providerSource then
-					problem="Provider not found"
+				 problem="Provider not found"
 				else
-					local providerFunctions,sources,errors=globalCompleterRuns,globalCompleterSources,globalCompleterErrors
-					if providerKind==2 then providerFunctions,sources,errors=globalLinterRuns,globalLinterSources,globalLinterErrors end
-					local owner=if providerLocalSource and document and AST_[document] then document else nil
-					local cacheable=not providerLocalSource or owner~=nil
-					if owner then
-						if not localProviderRuns[owner] then localProviderRuns[owner]={{},{}};localSources[owner]={{},{}};localErrors[owner]={{},{}} end
-						providerFunctions=localProviderRuns[owner][providerKind];sources=localSources[owner][providerKind];errors=localErrors[owner][providerKind]
-					end
-					if cacheable and sources[name]==source then
-						provider=providerFunctions[name]
-						problem=errors[name]
-					else
-						local providerModule=Instance.new("ModuleScript")
-						providerModule.Name=(if providerKind==1 then "Include auto completer: " else "Include linter: ")..name
-						providerModule.Archivable=false
-						providerModule.Parent=script
-						local success,result=pcall(UpdateSourceAsync,ScriptEditorService,providerModule,function():string
-							return if providerLocalSource then "--!optimize 2\n"..source else source
-						end)
-						if success then success,result=pcall(require,providerModule) end
-						Destroy(providerModule)
-						if not success then problem=(if type(result)=="string" then result::string elseif type(result)=="number" or type(result)=="boolean" or type(result)=="nil" then tostring(result) else "Non-string error ("..type(result)..")")
-						elseif type(result)~="function" then problem="Provider must return a function"
-						else provider=result::ProviderRun end
-						if cacheable and (not owner or AST_[owner]) then
-							providerFunctions[name]=provider
-							sources[name]=source
-							errors[name]=problem
-						end
-					end
+				 local providerFunctions,sources,errors=globalCompleterRuns,globalCompleterSources,globalCompleterErrors
+				 if providerKind==2 then providerFunctions,sources,errors=globalLinterRuns,globalLinterSources,globalLinterErrors end
+				 local owner=if providerLocalSource and document and AST_[document] then document else nil
+				 local cacheable=not providerLocalSource or owner~=nil
+				 if owner then
+				  if not localProviderRuns[owner] then localProviderRuns[owner]={{},{}};localSources[owner]={{},{}};localErrors[owner]={{},{}} end
+				  providerFunctions=localProviderRuns[owner][providerKind];sources=localSources[owner][providerKind];errors=localErrors[owner][providerKind]
+				 end
+				 if cacheable and sources[name]==source then
+				  provider=providerFunctions[name]
+				  problem=errors[name]
+				 else
+				  local providerModule=Instance.new("ModuleScript")
+				  providerModule.Name=(if providerKind==1 then "Include auto completer: " else "Include linter: ")..name
+				  providerModule.Archivable=false
+				  providerModule.Parent=script
+				  local success,result=pcall(UpdateSourceAsync,ScriptEditorService,providerModule,function():string
+				   return if providerLocalSource then "--!optimize 2\n"..source else source
+				  end)
+				  if success then success,result=pcall(require,providerModule) end
+				  Destroy(providerModule)
+				  if not success then problem=(if type(result)=="string" then result::string elseif type(result)=="number" or type(result)=="boolean" or type(result)=="nil" then tostring(result) else "Non-string error ("..type(result)..")")
+				  elseif type(result)~="function" then problem="Provider must return a function"
+				  else provider=result::ProviderRun end
+				  if cacheable and (not owner or AST_[owner]) then
+				   providerFunctions[name]=provider
+				   sources[name]=source
+				   errors[name]=problem
+				  end
+				 end
 				end
 				--\func
 				if not provider then
@@ -5183,8 +5314,12 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 				end
 				if providerKind==2 then run=provider;code=source end
 			end
-			local macro=kind==7 and scopes[slot+4]==1
-			if macro and nextOrder then table.insert(nextOrder,ordinal*2+(scopes[slot+5]::number)) end
+			local macro=(kind==7 or kind==11) and scopes[slot+4]==1 and scopes[slot+8]~=""
+			if macro then
+				macroIndex+=1
+				if nextOrder then table.insert(nextOrder,scopes[slot+5]::number) end
+			end
+			local cacheIndex=if macro then -macroIndex else ordinal
 			local name=if macro then scopes[slot+8] else linter
 			if type(name)~="string" or name=="" or (not macro and (not run or (scopes[slot+1]::number)<0)) then
 				continue
@@ -5196,37 +5331,41 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 			local dependency=if macro then headerValues else EmptyValues
 			local owner=if macro then (if functionValues[name]~=nil then 1 else 0) else (if codes and codes[2][name]~=nil then 3 else 2)
 			local result:FlatLint?=nil
-			if (not macro or not replay) and document and lintTexts[document] and lintTexts[document][ordinal]==text and lintCodes[document][ordinal]==code and lintNames[document][ordinal]==name and lintOwners[document][ordinal]==owner and lintRevisions[document][ordinal]==revision and lintHeaders[document][ordinal]==dependency then result=lintResults[document][ordinal] end
+			if (not macro or not replay or suppressMacros) and document and lintTexts[document] and lintTexts[document][cacheIndex]==text and lintCodes[document][cacheIndex]==code and lintNames[document][cacheIndex]==name and lintOwners[document][cacheIndex]==owner and lintRevisions[document][cacheIndex]==revision and lintHeaders[document][cacheIndex]==dependency then result=lintResults[document][cacheIndex] end
 			if not result then
+				--Sync already executed macros. Their generated text must not trigger another call.
+				if macro and (not document or suppressMacros and synced~=scopes) then continue end
 				local success:boolean
 				local rows:unknown
-				if macro then
+				if macro and suppressMacros then success=true;rows=nil
+				elseif macro then
 					local output:unknown
-					success,output,rows=pcall(RunMacro,name,if scopes[slot+5]==0 then nil else text,headerValues,functionValues,document,buffer.readu32(ast,p+1),nil,environment,globalCalls,localCalls)
+					success,output,rows=pcall(RunMacro,name,if scopes[slot+5]==0 then nil else text,headerValues,functionValues,document,buffer.readu32(ast,p+1),nil,macroIndex,false,environment,globalCalls,localCalls)
 					if not success then rows=output end
 				else success,rows=pcall(run::LinterRun,text) end
+				if document and (AnalysisDirty[document] or not AST_[document]) then return end
 				if success then
 					local lintRows=rows::LintRows?
 					--#func<Inline>(PackLint;rows=lintRows;name=name;result=cleanLint)
 					local cleanLint:FlatLint=if lintRows then table.create(#lintRows*4)::FlatLint else {}
 					if lintRows then
-						for i=1,#lintRows do
-							local row=lintRows[i]
-							local index=(i-1)*4
-							cleanLint[index+1]=row[1]
-							cleanLint[index+2]=row[2]
-							cleanLint[index+3]=row[3]
-							cleanLint[index+4]=(row[4]::string?) or "Diagnostic from <"..name..">"
-						end
+					 for i=1,#lintRows do
+					  local row=lintRows[i]
+					  local index=(i-1)*4
+					  cleanLint[index+1]=row[1]
+					  cleanLint[index+2]=row[2]
+					  cleanLint[index+3]=row[3]
+					  cleanLint[index+4]=(row[4]::string?) or "Diagnostic from <"..name..">"
+					 end
 					end
 					--\func
 					result=cleanLint
 				else result={1,#text,Enum.Severity.Error,"<"..name..">: "..(if type(rows)=="string" then rows::string elseif type(rows)=="number" or type(rows)=="boolean" or type(rows)=="nil" then tostring(rows) else "Non-string error ("..type(rows)..")")} end
 				if document and AST_[document] then
-					--#func<Inline>(StoreLint;document=document;ordinal=ordinal;text=text;code=code;name=name;dependency=dependency;owner=owner;result=(result::FlatLint))
+					--#func<Inline>(StoreLint;document=document;ordinal=cacheIndex;text=text;code=code;name=name;dependency=dependency;owner=owner;result=(result::FlatLint))
 					if not lintTexts[document] then lintTexts[document]={};lintCodes[document]={};lintNames[document]={};lintRevisions[document]={};lintHeaders[document]={};lintResults[document]={};lintOwners[document]={} end
-					lintTexts[document][ordinal]=text;lintCodes[document][ordinal]=code;lintNames[document][ordinal]=name
-					lintRevisions[document][ordinal]=revision;lintHeaders[document][ordinal]=dependency;lintResults[document][ordinal]=(result::FlatLint);lintOwners[document][ordinal]=owner
+					lintTexts[document][cacheIndex]=text;lintCodes[document][cacheIndex]=code;lintNames[document][cacheIndex]=name
+					lintRevisions[document][cacheIndex]=revision;lintHeaders[document][cacheIndex]=dependency;lintResults[document][cacheIndex]=(result::FlatLint);lintOwners[document][cacheIndex]=owner
 					--\func
 				end
 			end
@@ -5239,38 +5378,46 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 			--#func<Inline>(LinesFor;document=document;ordinal=ordinal;text=text;lines=lintLines)
 			local lintLines:{number}
 			if document and lineTexts[document] and lineTexts[document][ordinal]==text then
-				lintLines=lineStarts[document][ordinal]
+			 lintLines=lineStarts[document][ordinal]
 			else
-				lintLines={1}
-				local nextLine=string.find(text,"\n",1,true)
-				while nextLine do table.insert(lintLines,nextLine+1);nextLine=string.find(text,"\n",nextLine+1,true) end
-				if document and AST_[document] then
-					if not lineTexts[document] then lineTexts[document]={};lineStarts[document]={} end
-					lineTexts[document][ordinal]=text;lineStarts[document][ordinal]=lintLines
-				end
+			lintLines={1}
+			local nextLine=string.find(text,"\n",1,true)
+			while nextLine do table.insert(lintLines,nextLine+1);nextLine=string.find(text,"\n",nextLine+1,true) end
+			if document and AST_[document] then
+			 if not lineTexts[document] then lineTexts[document]={};lineStarts[document]={} end
+			 lineTexts[document][ordinal]=text;lineStarts[document][ordinal]=lintLines
+			end
 			end
 			--\func
 			--#func<Inline>(AppendLint;result=(result::FlatLint);lines=lintLines;baseLine=baseLine;baseCharacter=baseCharacter;diagnostics=diagnostics;name=name)
 			for index=1,#(result::FlatLint),4 do
-				local firstLineLower,firstLineUpper=1,#lintLines
-				while firstLineLower<firstLineUpper do
-					local middle=(firstLineLower+firstLineUpper+1)//2
-					if lintLines[middle]<=((result::FlatLint)[index]::number) then firstLineLower=middle else firstLineUpper=middle-1 end
-				end
-				local firstLine=baseLine+firstLineLower-1
-				local firstCharacter=((result::FlatLint)[index]::number)-lintLines[firstLineLower]+1+(if firstLineLower==1 then baseCharacter-1 else 0)
-				local lastLineLower,lastLineUpper=1,#lintLines
-				while lastLineLower<lastLineUpper do
-					local middle=(lastLineLower+lastLineUpper+1)//2
-					if lintLines[middle]<=(((result::FlatLint)[index+1]::number)+1) then lastLineLower=middle else lastLineUpper=middle-1 end
-				end
-				local lastLine=baseLine+lastLineLower-1
-				local lastCharacter=(((result::FlatLint)[index+1]::number)+1)-lintLines[lastLineLower]+1+(if lastLineLower==1 then baseCharacter-1 else 0)
-				table.insert(diagnostics,{range={start={line=firstLine,character=firstCharacter},["end"]={line=lastLine,character=lastCharacter}},severity=(result::FlatLint)[index+2]::Enum.Severity,message=(result::FlatLint)[index+3]::string,code=name})
+			 local firstLineLower,firstLineUpper=1,#lintLines
+			 while firstLineLower<firstLineUpper do
+			  local middle=(firstLineLower+firstLineUpper+1)//2
+			  if lintLines[middle]<=((result::FlatLint)[index]::number) then firstLineLower=middle else firstLineUpper=middle-1 end
+			 end
+			 local firstLine=baseLine+firstLineLower-1
+			 local firstCharacter=((result::FlatLint)[index]::number)-lintLines[firstLineLower]+1+(if firstLineLower==1 then baseCharacter-1 else 0)
+			 local lastLineLower,lastLineUpper=1,#lintLines
+			 while lastLineLower<lastLineUpper do
+			  local middle=(lastLineLower+lastLineUpper+1)//2
+			  if lintLines[middle]<=(((result::FlatLint)[index+1]::number)+1) then lastLineLower=middle else lastLineUpper=middle-1 end
+			 end
+			 local lastLine=baseLine+lastLineLower-1
+			 local lastCharacter=(((result::FlatLint)[index+1]::number)+1)-lintLines[lastLineLower]+1+(if lastLineLower==1 then baseCharacter-1 else 0)
+			 table.insert(diagnostics,{range={start={line=firstLine,character=firstCharacter},["end"]={line=lastLine,character=lastCharacter}},severity=(result::FlatLint)[index+2]::Enum.Severity,message=(result::FlatLint)[index+3]::string,code=name})
 			end
 			--\func
 		end
-		if document and AST_[document] and nextOrder then macroOrders[document]=nextOrder;macroFunctionsSeen[document]=functionValues end
+		if document and AST_[document] and not AnalysisDirty[document] and nextOrder then
+			if order and lintTexts[document] then
+				for i=macroIndex+1,#order do
+					local index=-i
+					lintTexts[document][index]=nil;lintResults[document][index]=nil;lintCodes[document][index]=nil;lintNames[document][index]=nil;lintOwners[document][index]=nil;lintRevisions[document][index]=nil;lintHeaders[document][index]=nil
+				end
+			end
+			macroOrders[document]=nextOrder;macroFunctionsSeen[document]=functionValues
+		end
 	end
 	--Public automation functions; library tables remain private.
 	do
@@ -5366,11 +5513,11 @@ return true]====]
 				if not utf8.len(source) then error("[Include] Source must be UTF8",2) end
 				local existing=LibraryLower[1][string.lower(name)]
 				if existing then
-					local editor=LibraryEditors[1][existing]
-					if editor then UpdateSourceAsync(ScriptEditorService,editor,function():string return source end) end
-					LibrarySources[1][existing]=source
-					if 1==2 then MacroCache[existing]=nil;MacroSources[existing]=nil end
-					local notify=LibraryChanged;if notify then notify() end
+				 local editor=LibraryEditors[1][existing]
+				 if editor then UpdateSourceAsync(ScriptEditorService,editor,function():string return source end) end
+				 LibrarySources[1][existing]=source
+				 if 1==2 then MacroCache[existing]=nil;MacroSources[existing]=nil end
+				 local notify=LibraryChanged;if notify then notify() end
 				else RegisterHeader(name,source,1) end
 				RefreshLibrary()
 				return existing or name
@@ -5415,11 +5562,11 @@ return true]====]
 				if not utf8.len(source) then error("[Include] Source must be UTF8",2) end
 				local existing=LibraryLower[2][string.lower(name)]
 				if existing then
-					local editor=LibraryEditors[2][existing]
-					if editor then UpdateSourceAsync(ScriptEditorService,editor,function():string return source end) end
-					LibrarySources[2][existing]=source
-					if 2==2 then MacroCache[existing]=nil;MacroSources[existing]=nil end
-					local notify=LibraryChanged;if notify then notify() end
+				 local editor=LibraryEditors[2][existing]
+				 if editor then UpdateSourceAsync(ScriptEditorService,editor,function():string return source end) end
+				 LibrarySources[2][existing]=source
+				 if 2==2 then MacroCache[existing]=nil;MacroSources[existing]=nil end
+				 local notify=LibraryChanged;if notify then notify() end
 				else RegisterHeader(name,source,2) end
 				RefreshLibrary()
 				return existing or name
@@ -5464,11 +5611,11 @@ return true]====]
 				if not utf8.len(source) then error("[Include] Source must be UTF8",2) end
 				local existing=LibraryLower[3][string.lower(name)]
 				if existing then
-					local editor=LibraryEditors[3][existing]
-					if editor then UpdateSourceAsync(ScriptEditorService,editor,function():string return source end) end
-					LibrarySources[3][existing]=source
-					if 3==2 then MacroCache[existing]=nil;MacroSources[existing]=nil end
-					local notify=LibraryChanged;if notify then notify() end
+				 local editor=LibraryEditors[3][existing]
+				 if editor then UpdateSourceAsync(ScriptEditorService,editor,function():string return source end) end
+				 LibrarySources[3][existing]=source
+				 if 3==2 then MacroCache[existing]=nil;MacroSources[existing]=nil end
+				 local notify=LibraryChanged;if notify then notify() end
 				else RegisterHeader(name,source,3) end
 				RefreshLibrary()
 				return existing or name
@@ -5513,11 +5660,11 @@ return true]====]
 				if not utf8.len(source) then error("[Include] Source must be UTF8",2) end
 				local existing=LibraryLower[4][string.lower(name)]
 				if existing then
-					local editor=LibraryEditors[4][existing]
-					if editor then UpdateSourceAsync(ScriptEditorService,editor,function():string return source end) end
-					LibrarySources[4][existing]=source
-					if 4==2 then MacroCache[existing]=nil;MacroSources[existing]=nil end
-					local notify=LibraryChanged;if notify then notify() end
+				 local editor=LibraryEditors[4][existing]
+				 if editor then UpdateSourceAsync(ScriptEditorService,editor,function():string return source end) end
+				 LibrarySources[4][existing]=source
+				 if 4==2 then MacroCache[existing]=nil;MacroSources[existing]=nil end
+				 local notify=LibraryChanged;if notify then notify() end
 				else RegisterHeader(name,source,4) end
 				RefreshLibrary()
 				return existing or name
@@ -5576,8 +5723,8 @@ return true]====]
 					ImportLibrary(DefaultYSHD,false,false)
 					--#include<SaveData>
 					if CanSaveSettings then
-						local buff=Base64Encode(EncodingService,CompressBuffer(EncodingService,SerializeLibrary(),Enum.CompressionAlgorithm.Zstd))
-						SetSetting(plugin,"Include_Plugin_YS",buffer.tostring(buff))
+					 local buff=Base64Encode(EncodingService,CompressBuffer(EncodingService,SerializeLibrary(),Enum.CompressionAlgorithm.Zstd))
+					 SetSetting(plugin,"Include_Plugin_YS",buffer.tostring(buff))
 					end
 					--\include
 					Destroy(bar)
@@ -5587,7 +5734,6 @@ return true]====]
 				return UpdateAsyncCode(FindScriptDocument(ScriptEditorService,target),target)
 			end,
 			UpdateAll=function():(number,number)
-				local notify=LibraryChanged;if notify then notify() end
 				local updated,failed=0,0
 				for _,target in GetDescendants(game) do
 					if not IsA(target,"LuaSourceContainer") or ImportEditors[target::LuaSourceContainer] then continue end
@@ -5614,8 +5760,8 @@ return true]====]
 				if not CanSaveSettings then warn("[Include] Saved library retained. Use a Replace import or confirm reset before saving.",script);return end
 				--#include<SaveData>
 				if CanSaveSettings then
-					local buff=Base64Encode(EncodingService,CompressBuffer(EncodingService,SerializeLibrary(),Enum.CompressionAlgorithm.Zstd))
-					SetSetting(plugin,"Include_Plugin_YS",buffer.tostring(buff))
+				 local buff=Base64Encode(EncodingService,CompressBuffer(EncodingService,SerializeLibrary(),Enum.CompressionAlgorithm.Zstd))
+				 SetSetting(plugin,"Include_Plugin_YS",buffer.tostring(buff))
 				end
 				--\include
 			end,
@@ -5644,7 +5790,7 @@ end]]></ProtectedString>
 			<bool name="Disabled">false</bool>
 			<Content name="LinkedSource"><null></null></Content>
 			<token name="RunContext">3</token>
-			<string name="ScriptGuid">{6CDAB1FC-7A36-49EF-AA4C-DB875284091B}</string>
+			<string name="ScriptGuid">{DA2056A0-7370-464D-BB7F-E8CEA4BEBE62}</string>
 			<BinaryString name="AttributesSerialize"></BinaryString>
 			<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 			<bool name="DefinesCapabilities">false</bool>
