@@ -6,6 +6,8 @@ Programmable source preprocessing for Roblox Studio. Write reusable Luau, define
 
 [Install free from the Creator Store](https://create.roblox.com/store/asset/132458406454669/Include) · [GitHub releases](https://github.com/YarikSuperpro/Include/releases) · [Original DevForum thread](https://devforum.roblox.com/t/4107913)
 
+[Macro reference and AI coding guide](LLM.md) · [Repository instructions](AGENTS.md)
+
 ## Try it
 
 1. Install #Include and open the `#Include` toolbar button in Studio.
@@ -32,16 +34,18 @@ To build from source, put the release's `Include.luau` into a Script in a scratc
 | Directive | What it does |
 | --- | --- |
 | `--#header<Name>` | Defines a local header in the long comment immediately below the declaration. |
+| `--#copy<Name>` … `--\copy` | Makes the executable body a local header while keeping it in place. |
 | `--#include<Name>` … `--\include` | Copies a header's source into a generated region. |
 | `--#def_func<Name>(value)` | Defines a local macro. Its body goes in the long comment immediately below the declaration. |
 | `--#func<Name>(raw input)` … `--\func` | Runs a macro and inserts the Luau it returns. |
+| `--#live<Name>` … `--\live` | Passes the current executable body to a macro and replaces it on Sync. |
 | `--#def_autocomplete<Name>(...)` / `--#def_linter<Name>(text)` | Defines a local editor provider. |
 
 The inline form also works, for example `--[[#include<Name>]]generated code--[[\include]]`. Directive names can contain balanced angle brackets, such as `S<S>4`. Local definitions can override global library entries of the same name. Preprocessing skips markers inside strings and treats generated regions as flat.
 
-Macros receive `value, headers, local_headers, global_functions, local_functions, env`. The namespaces contain callable macros, so a macro can delegate explicitly. The `env` table is shared in source order within one script pass and rebuilt for the next pass. The first return is source text or `nil` to clear the generated region. The optional second return is diagnostic rows for the raw argument.
+Macros receive `value, headers, local_headers, global_functions, local_functions, env, returns, ast, index`. The namespaces contain callable macros, so a macro can delegate explicitly. The `env` table is shared in source order within one script pass and rebuilt for the next pass. `returns` is true during generation and false during analysis. `ast` is the shared scanner buffer. Read the directive kind directly with `buffer.readu8(ast,index)`. Argument 9 is its byte offset. [See the layout and nested call example](LLM.md#read-the-calling-directive). The first return is source text or `nil` to clear the generated region. The optional second return is diagnostic rows for the raw argument.
 
-A header can bind a completer and linter with `--#header<Config>&<Complete>()::<Check>`. A macro invocation can bind a completer with `--#func<Name>(input)&<Complete>(config)`. Both argument lists are optional. Omitting a list passes `nil` and an explicit `()` passes an empty string. Autocomplete and lint ranges use 1-based inclusive UTF-8 byte offsets. The Syntax tab has the complete examples.
+A header can bind a completer and linter with `--#header<Config>&<Complete>()::<Check>`. A macro invocation can bind a completer with `--#func<Name>(input)&<Complete>(config)`. For executable regions use `--#live<Name>&<Complete>(config)` or `--#copy<Name>&<Complete>()::<Check>`. Type between the angle brackets in `&<>` to choose a local or global completer. Both argument lists on `#func` are optional. Omitting a list passes `nil` and an explicit `()` passes an empty string. Autocomplete and lint ranges use 1-based inclusive UTF-8 byte offsets. The Syntax tab has the complete examples.
 
 ## Build a generator for your own format
 
@@ -89,3 +93,4 @@ For a quick Studio Command Bar call with Include already loaded, you can use `_G
 TNLØ is the project behind #Include. If the information is already available at build time, prove why the player needs to pay for resolving it again. INCLUDE is the foundation. INERT explores removing avoidable runtime work, and FISSION explores ahead-of-time UI generation. Those last two are directions for future work.
 
 Built by Yarik_superpro. [Apache License 2.0](LICENSE).
+
