@@ -739,7 +739,7 @@ local ProviderUnload:(()->())?=nil
 
 type MacroEnvironment={[string]:unknown}
 type LintRows={{number|string|Enum.Severity}}
-type MacroRun=(string?,{[string]:string},{[string]:string},{[string]:MacroRun},{[string]:MacroRun},MacroEnvironment,boolean)->(string?,LintRows?)
+type MacroRun=(string?,{[string]:string},{[string]:string},{[string]:MacroRun},{[string]:MacroRun},MacroEnvironment,boolean,buffer,number)->(string?,LintRows?)
 type MacroFunctions={[string]:MacroRun}
 local MacroCache = {}::{[string]:MacroRun}
 local MacroSources = {}::{[string]:string}
@@ -1208,23 +1208,23 @@ end)]====]
 --[====[@button@.TextColor3=BrightText
 @button@.BackgroundColor3=Tab
 @button@.BorderColor3=BorderColor]====]
---#def_func<LibraryTab>(value:string,headers:{[string]:string},local_headers:{[string]:string},global_functions,local_functions,env,returns)
+--#def_func<LibraryTab>(value:string,headers:{[string]:string},local_headers:{[string]:string},global_functions,local_functions,env,returns,ast,index)
 --[====[
 local button,label,offset,width,mode=string.match(value,"^(%a%w*) (%a%w*) (%d+) (%d+) ?(%d*)$")
 if not button then error("Expected button label offset width [mode]") end
 local inline=local_functions.Inline
-local code=inline("LibraryTabButton;button="..button..";label="..string.format("%q",label)..";offset="..offset..";width="..width,headers,local_headers,global_functions,local_functions,env,returns)
+local code=inline("LibraryTabButton;button="..button..";label="..string.format("%q",label)..";offset="..offset..";width="..width,headers,local_headers,global_functions,local_functions,env,returns,ast,index)
 if mode~="" then
- code..="\n"..inline("LibraryTabClick;button="..button..";mode="..mode,headers,local_headers,global_functions,local_functions,env,returns)
+ code..="\n"..inline("LibraryTabClick;button="..button..";mode="..mode,headers,local_headers,global_functions,local_functions,env,returns,ast,index)
 end
 return code
 ]====]
---#def_func<LibraryTabColors>(value:string,headers:{[string]:string},local_headers:{[string]:string},global_functions,local_functions,env,returns)
+--#def_func<LibraryTabColors>(value:string,headers:{[string]:string},local_headers:{[string]:string},global_functions,local_functions,env,returns,ast,index)
 --[====[
 local inline=local_functions.Inline
 local output={}
 for button in string.gmatch(value,"%a%w*") do
- output[#output+1]=inline("LibraryTabColor;button="..button,headers,local_headers,global_functions,local_functions,env,returns)
+ output[#output+1]=inline("LibraryTabColor;button="..button,headers,local_headers,global_functions,local_functions,env,returns,ast,index)
 end
 return table.concat(output,"\n")
 ]====]
@@ -1371,7 +1371,7 @@ generated code
 --#header<Header>
 --[[local header content]]
 
---#def_func<Greet>(value, headers, local_headers, global_functions, local_functions, env, returns)
+--#def_func<Greet>(value, headers, local_headers, global_functions, local_functions, env, returns, ast, index)
 --[[return (local_headers.Header or headers.Header or "Lol ")..value]]
 --#func<Greet>(raw argument text)&<CompleteConfig>(Example)
 generated code
@@ -1383,8 +1383,9 @@ View opens its source; Save copies selected code into the selected entry.
 Local definitions override global entries. Run Sync to refresh generated code.
 Names allow balanced angle pairs: --#header<S<S>4>.
 Reference the complete name with --#include<S<S>4>.
-Macros receive value, global headers, local headers, global functions, local functions, env, returns.
-Function namespaces contain callables; pass all seven arguments when composing them.
+Macros receive value, global headers, local headers, global functions, local functions, env, returns, ast, index.
+Function namespaces contain callables; pass all nine arguments when composing them.
+Read the current token with buffer.readu8(ast,index). Treat the buffer as read-only.
 returns is true when Sync applies the generated source, false for analysis only.
 The env is rebuilt per pass; macro blocks execute in source order.
 Macro arguments may span multiple lines, including inline comment variants.
@@ -1695,7 +1696,7 @@ local CreateEntryWindow = function():()
 			task.delay(5,Destroy,_Bar)
 			return
 		end
-		RegisterHeader(text,if creatingKind==1 then "" elseif creatingKind==2 then "--!strict\n--!optimize 2\ntype Lint={number|Enum.Severity|string}\ntype Macro=(string?,{[string]:string},{[string]:string},{[string]:Macro},{[string]:Macro},{[string]:unknown},boolean)->(string?,{Lint}?)\nreturn function(value:string?,headers:{[string]:string},local_headers:{[string]:string},global_functions:{[string]:Macro},local_functions:{[string]:Macro},env:{[string]:unknown},returns:boolean):(string?,{Lint}?)\n\treturn \"Lol \"..(value or \"\"),nil\nend" elseif creatingKind==3 then "--!strict\n--!optimize 2\ntype Completion={number|string}\ntype Completer=(string?,string,number,{[string]:Completer},{[string]:Completer})->{Completion}?\nreturn function(value:string?,written:string,position:number,global_completers:{[string]:Completer},local_completers:{[string]:Completer}):{Completion}?\n\tlocal word=string.match(string.sub(written,1,position-1),\"[%w_]*$\") or \"\"\n\treturn {{position-#word,position-1,value or \"Example\"}}\nend" else "--!strict\n--!optimize 2\ntype Lint={number|Enum.Severity|string}\nreturn function(text:string):{Lint}?\n\treturn nil\nend",creatingKind)
+		RegisterHeader(text,if creatingKind==1 then "" elseif creatingKind==2 then "--!strict\n--!optimize 2\ntype Lint={number|Enum.Severity|string}\ntype Macro=(string?,{[string]:string},{[string]:string},{[string]:Macro},{[string]:Macro},{[string]:unknown},boolean,buffer,number)->(string?,{Lint}?)\nreturn function(value:string?,headers:{[string]:string},local_headers:{[string]:string},global_functions:{[string]:Macro},local_functions:{[string]:Macro},env:{[string]:unknown},returns:boolean,ast:buffer,index:number):(string?,{Lint}?)\n\treturn \"Lol \"..(value or \"\"),nil\nend" elseif creatingKind==3 then "--!strict\n--!optimize 2\ntype Completion={number|string}\ntype Completer=(string?,string,number,{[string]:Completer},{[string]:Completer})->{Completion}?\nreturn function(value:string?,written:string,position:number,global_completers:{[string]:Completer},local_completers:{[string]:Completer}):{Completion}?\n\tlocal word=string.match(string.sub(written,1,position-1),\"[%w_]*$\") or \"\"\n\treturn {{position-#word,position-1,value or \"Example\"}}\nend" else "--!strict\n--!optimize 2\ntype Lint={number|Enum.Severity|string}\nreturn function(text:string):{Lint}?\n\treturn nil\nend",creatingKind)
 		LibraryMode=creatingKind-1
 		SelectedHeader_string=text
 		if SelectedHeader then SelectedHeader.BackgroundColor3=Tab end
@@ -2718,6 +2719,7 @@ local CorrectTokens = function(document:ScriptDocument,changes:DocumentChanged,a
 						if string.byte(before,-1)==92 then break end
 					end
 					local delta=#change.text
+					if scopes[0] then scopes[0]=2 end
 					for q=4,4+(count-1)*25,25 do
 						local start=buffer.readu32(ast,q+1)
 						if start>first.line then break end
@@ -2849,6 +2851,23 @@ local CorrectTokens = function(document:ScriptDocument,changes:DocumentChanged,a
 	local removed = suffix-prefix
 	local newCount = count-removed+inserted
 	local retained = (count-suffix)*25
+	--Compare only rescanned bytes before the in-place splice. No AST snapshot.
+	if scopes[0]==1 then
+		if inserted~=removed or retained>0 and lineShift~=0 then scopes[0]=2
+		else
+			local offset=prefix*25
+			local stop=4+inserted*25
+			local at=4
+			while at+4<=stop do
+				if buffer.readu32(ast,offset+at)~=buffer.readu32(changed,at) then scopes[0]=2;break end
+				at+=4
+			end
+			while at<stop and scopes[0]==1 do
+				if buffer.readu8(ast,offset+at)~=buffer.readu8(changed,at) then scopes[0]=2;break end
+				at+=1
+			end
+		end
+	end
 	local destination = 4+(prefix+inserted)*25
 	local source = 4+suffix*25
 	local needed = 4+newCount*25
@@ -3051,48 +3070,58 @@ local GetMacro=function(key:string,localSource:string?,document:ScriptDocument?)
 			end
 		end
 	end
-	if cache and sources and sources[key]==moduleSource then return cache[key] end
-
-	local module=Instance.new("ModuleScript")
-	module.Name="Include macro: "..key
-	module.Archivable=false
-	module.Parent=script
-	local success,result=pcall(UpdateSourceAsync,ScriptEditorService,module,function():string
-		return if localSource then "--!optimize 2\n"..moduleSource else moduleSource
-	end)
-	if success then success,result=pcall(require,module) end
-	Destroy(module)
-	if not success then error("[Include] Function <"..key..">: "..(if type(result)=="string" then result::string elseif type(result)=="number" or type(result)=="boolean" or type(result)=="nil" then tostring(result) else "Non-string error ("..type(result)..")"),0) end
-	if type(result)~="function" then error("[Include] Function <"..key.."> must return a function",0) end
-	local run=result::MacroRun
-	if cache and sources and (not localSource or document and AST_[document]) then
-		cache[key],sources[key]=run,moduleSource
+	local run:MacroRun
+	if cache and sources and sources[key]==moduleSource then
+		if localSource then return cache[key] end
+		run=cache[key]
+	else
+		local module=Instance.new("ModuleScript")
+		module.Name="Include macro: "..key
+		module.Archivable=false
+		module.Parent=script
+		local success,result=pcall(UpdateSourceAsync,ScriptEditorService,module,function():string
+			return if localSource then "--!optimize 2\n"..moduleSource else moduleSource
+		end)
+		if success then success,result=pcall(require,module) end
+		Destroy(module)
+		if not success then error("[Include] Function <"..key..">: "..(if type(result)=="string" then result::string elseif type(result)=="number" or type(result)=="boolean" or type(result)=="nil" then tostring(result) else "Non-string error ("..type(result)..")"),0) end
+		if type(result)~="function" then error("[Include] Function <"..key.."> must return a function",0) end
+		run=result::MacroRun
+		if cache and sources and (not localSource or document and AST_[document]) then
+			cache[key],sources[key]=run,moduleSource
+		end
+	end
+	--Slot zero tracks token dependencies across calls in the same env pass.
+	local scopes=if document then DocumentScopes[document] else nil
+	if scopes and not scopes[0] then
+		local arity,variadic=debug.info(run,"a")
+		if arity>=8 or variadic then scopes[0]=1 end
 	end
 	return run
 end
 local MacroNamespace=function(sources:{[string]:string},localScope:boolean,document:ScriptDocument?,returns:boolean):MacroFunctions
 	local namespace:MacroFunctions={}
 	for name,source in sources do
-		namespace[name]=function(value,headers,local_headers,global_functions,local_functions,env,apply)
+		namespace[name]=function(value,headers,local_headers,global_functions,local_functions,env,apply,ast,index)
 			local run=GetMacro(name,if localScope then source else nil,document)
-			local success,result,lint=pcall(run,value,headers,local_headers,global_functions,local_functions,env,if apply==nil then returns else apply)
+			local success,result,lint=pcall(run,value,headers,local_headers,global_functions,local_functions,env,if apply==nil then returns else apply,ast,index)
 			if not success then error("[Include] Function <"..name..">: "..(if type(result)=="string" then result::string elseif type(result)=="number" or type(result)=="boolean" or type(result)=="nil" then tostring(result) else "Non-string error ("..type(result)..")"),0) end
 			return result,lint
 		end
 	end
 	return namespace
 end
-local RunMacro = function(key:string,argument:string?,headers:{[string]:string},functions:{[string]:string},document:ScriptDocument?,line:number,ordinal:number?,macroIndex:number,returns:boolean,environment:MacroEnvironment?,globalCalls:MacroFunctions?,localCalls:MacroFunctions?):(string?,LintRows?)
+local RunMacro = function(key:string,argument:string?,headers:{[string]:string},functions:{[string]:string},document:ScriptDocument?,line:number,ast:buffer,index:number,ordinal:number,macroIndex:number,returns:boolean,environment:MacroEnvironment?,globalCalls:MacroFunctions?,localCalls:MacroFunctions?):(string?,LintRows?)
 	local localSource=functions[key]
 	local moduleSource=localSource or Function_List_Code[key]
 	if not moduleSource then error("[Include] Function <"..key.."> not found at line "..line,0) end
 	local run=GetMacro(key,localSource,document)
-	local success,result,lint=pcall(run,argument,Header_List_Code,headers,globalCalls or MacroNamespace(Function_List_Code,false,document,returns),localCalls or MacroNamespace(functions,true,document,returns),environment or {},returns)
+	local success,result,lint=pcall(run,argument,Header_List_Code,headers,globalCalls or MacroNamespace(Function_List_Code,false,document,returns),localCalls or MacroNamespace(functions,true,document,returns),environment or {},returns,ast,index)
 	local failure:string?=nil
 	if not success then failure="[Include] Function <"..key.."> at line "..line..": "..(if type(result)=="string" then result::string elseif type(result)=="number" or type(result)=="boolean" or type(result)=="nil" then tostring(result) else "Non-string error ("..type(result)..")")
 	elseif result~=nil and type(result)~="string" then failure="[Include] Function <"..key.."> must return a string or nil" end
 	local report=MacroReport
-	if ScriptAnalisis_bool and document and ordinal and report then report(document,ordinal,macroIndex,key,argument or "",moduleSource,headers,if failure then {{1,#(argument or ""),Enum.Severity.Error,failure}} else lint) end
+	if returns and ScriptAnalisis_bool and document and report then report(document,ordinal,macroIndex,key,argument or "",moduleSource,headers,if failure then {{1,#(argument or ""),Enum.Severity.Error,failure}} else lint) end
 	if failure then error(failure,0) end
 	return result,lint
 end
@@ -3130,7 +3159,9 @@ local UpdateInclude = function(source:string,ast:buffer,headerDefinitions:Defini
 		local marker=string.sub(source,open,content-1)
 		local last=buffer.readu32(ast,p+13)
 		if last==0 then error("[Include] Unterminated directive at line "..line,0) end
-		if kind==6 or (kind==10 and scopes and scopes[((p-4)//25+1)*16+8]~=nil) or functionDefinitions[((p-4)//25+1)*2] then continue end
+		local ordinal=(p-4)//25+1
+		local slot=ordinal*16
+		if kind==6 or (kind==10 and scopes and scopes[slot+8]~=nil) or functionDefinitions[ordinal*2] then continue end
 		local _,wordEnd=string.find(marker,"#[%a_]+")
 		--#func<Inline>(ReadName;source=marker;offset=(wordEnd or 0)+1;first=nameFirst;last=nameEnd)
 		local _,nameFirst=string.find(marker,"^[ \t]*<",(wordEnd or 0)+1)
@@ -3155,15 +3186,15 @@ local UpdateInclude = function(source:string,ast:buffer,headerDefinitions:Defini
 		local macro=kind==7 or kind==11
 		local argument:string?=nil
 		if macro then
-			argument=if scopes then scopes[((p-4)//25+1)*16]::string elseif kind==11 then string.sub(source,content,lines[last]+buffer.readu32(ast,p+17)-2) elseif nameEnd then string.match(marker,"^[ \t]*%((.*)%)",nameEnd+1) or "" else nil
-			if scopes and scopes[((p-4)//25+1)*16+4]~=1 then error("[Include] Invalid macro argument or linter binding at line "..line,0) end
+			argument=if scopes then scopes[slot]::string elseif kind==11 then string.sub(source,content,lines[last]+buffer.readu32(ast,p+17)-2) elseif nameEnd then string.match(marker,"^[ \t]*%((.*)%)",nameEnd+1) or "" else nil
+			if scopes and scopes[slot+4]~=1 then error("[Include] Invalid macro argument or linter binding at line "..line,0) end
 		end
 		if not key then error("[Include] Unmatched closing directive at line "..line,0) end
 		if key=="" then continue end --Explicit Empty (none) blocks retain their contents.
 		local expanded:string
 		if macro then
 			macroIndex+=1
-			local result=RunMacro(key,if scopes and scopes[((p-4)//25+1)*16+5]==0 then nil else argument,headers,functions,document,line,(p-4)//25+1,macroIndex,true,environment,globalCalls,localCalls)
+			local result=RunMacro(key,if scopes and scopes[slot+5]==0 then nil else argument,headers,functions,document,line,ast,p,ordinal,macroIndex,true,environment,globalCalls,localCalls)
 			expanded=result or ""
 		else
 			expanded=headers[key] or Header_List_Code[key]
@@ -3296,7 +3327,7 @@ Connect(path.FocusLost,function():()
 	end
 end)
 
-local ProviderComplete:((Request,Response,buffer,ScriptDocument,string)->boolean)?=nil
+local ProviderComplete:((Request,Response,buffer,ScriptDocument,string,string)->boolean)?=nil
 AutoCompletionCallback = function(request:Request,response:Response):Response
 	local doc=request.textDocument.document
 	if not doc and request.textDocument.script then doc=FindScriptDocument(ScriptEditorService,request.textDocument.script) end
@@ -3314,7 +3345,7 @@ AutoCompletionCallback = function(request:Request,response:Response):Response
 	local line=GetLine(doc,lineNumber)
 	local before=string.sub(line,1,character-1)
 	local providerComplete=ProviderComplete
-	if providerComplete and providerComplete(request,response,ast,doc,before) then return response end
+	if providerComplete and providerComplete(request,response,ast,doc,before,line) then return response end
 	local comment=0
 	local search=1
 	while true do
@@ -3448,11 +3479,11 @@ AutoCompletionCallback = function(request:Request,response:Response):Response
 		table.insert(response.items,{label="header",kind=Enum.CompletionItemKind.Keyword,preselect=true,detail="Local Header Keyword",documentation={value="Per script custom header"},codeSample=text,textEdit={insert=range,replace=range,newText=text}})
 	end
 	if not inline and string.sub("def",1,keywordLength)==keyword then
-		local text=prefix.."def <"..name..">(value,headers,local_headers,global_functions,local_functions,env,returns)\n"..indent.."--[[\n"..indent.."return \"Lol \"..(value or \"\")\n"..indent.."]]"
+		local text=prefix.."def <"..name..">(value,headers,local_headers,global_functions,local_functions,env,returns,ast,index)\n"..indent.."--[[\n"..indent.."return \"Lol \"..(value or \"\")\n"..indent.."]]"
 		table.insert(response.items,{label="def",kind=Enum.CompletionItemKind.Keyword,preselect=true,detail="Local Function Keyword",documentation={value="Per script custom function"},codeSample=text,textEdit={insert=range,replace=range,newText=text}})
 	end
 	if not inline and string.sub("def_func",1,keywordLength)==keyword then
-		local text=prefix.."def_func <"..name..">(value,headers,local_headers,global_functions,local_functions,env,returns)\n"..indent.."--[[\n"..indent.."return \"Lol \"..(value or \"\")\n"..indent.."]]"
+		local text=prefix.."def_func <"..name..">(value,headers,local_headers,global_functions,local_functions,env,returns,ast,index)\n"..indent.."--[[\n"..indent.."return \"Lol \"..(value or \"\")\n"..indent.."]]"
 		table.insert(response.items,{label="def_func",kind=Enum.CompletionItemKind.Keyword,preselect=true,detail="Local Function Keyword",documentation={value="Per script custom function"},codeSample=text,textEdit={insert=range,replace=range,newText=text}})
 	end
 	if string.sub("func",1,keywordLength)==keyword then
@@ -4735,6 +4766,7 @@ lintRevisions[@document@][@ordinal@]=revision;lintHeaders[@document@][@ordinal@]
 					lintTexts[document][index]=nil;lintResults[document][index]=nil;lintCodes[document][index]=nil;lintNames[document][index]=nil;lintOwners[document][index]=nil;lintRevisions[document][index]=nil;lintHeaders[document][index]=nil
 				end
 			end
+			if scopes[0]==2 then scopes[0]=1 end
 			macroOrders[document]=order;macroFunctionsSeen[document]=ResolvedFunctions[document]
 			return
 		end
@@ -4788,7 +4820,7 @@ local bindingColumn=@scopes@[@ordinal@*16+11+@kind@*2]::number? or 0
 local bindingCharacter=bindingColumn+(if bindingDelta==0 then buffer.readu32(@ast@,bindingP+5) else 0)
 local bindingLine=buffer.readu32(@ast@,bindingP+1)+bindingDelta
 table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingCharacter},["end"]={line=bindingLine,character=bindingCharacter+#@name@}},severity=@severity@,message=@message@,code=if @kind@==1 then "AutoCompleter" else "Linter"})]====]
-	ProviderComplete=function(request:Request,response:Response,ast:buffer,document:ScriptDocument,before:string):boolean
+	ProviderComplete=function(request:Request,response:Response,ast:buffer,document:ScriptDocument,before:string,line:string):boolean
 		local scopes=DocumentScopes[document]
 		if not scopes then return false end
 		--#func<Inline>(PruneScopes;document=document;scopes=scopes)
@@ -4842,10 +4874,44 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 			end
 			--\func
 			local localLine=request.position.line-baseLine+1
+			local column=if localLine==1 then baseCharacter else 1
 			if localLine>#lines then continue end
-			local cursor=lines[localLine]+request.position.character-1-(if localLine==1 then baseCharacter-1 else 0)
-			if cursor<1 or cursor>#text+1 then continue end
 			local name=scopes[slot+2]
+			if type(name)=="string" and name~="" and request.position.character>=column then
+				local start=lines[localLine]
+				local following=lines[localLine+1]
+				local finish=if following then following-2 else #text
+				if following and string.byte(text,finish)==13 and string.byte(line,-1)~=13 then finish-=1 end
+				local after=column+finish-start+1
+				local kind=buffer.readu8(ast,p)
+				--Only the caret line can differ during a pending keystroke.
+				if following then
+					if #line+1~=after or string.sub(line,column)~=string.sub(text,start,finish) then
+						text=string.sub(text,1,start-1)..string.sub(line,column)..string.sub(text,finish+1)
+						local delta=#line+1-after
+						if delta~=0 then
+							lines=table.clone(lines)
+							for i=localLine+1,#lines do lines[i]+=delta end
+						end
+					end
+				elseif last==0 and request.position.character>after or last>0 and string.byte(line,after)~=(if kind==7 then 41 elseif kind==6 then 93 else 45) or string.sub(line,column,after-1)~=string.sub(text,start,finish) then
+					if kind==7 and localLine==1 then
+						local close=MacroArgumentEnd(line,column-1,nil)
+						text=string.sub(line,column,if close then close-1 else #line)
+					else
+						--A shifted closer needs its owning directive's lexical context.
+						local open=buffer.readu32(ast,p+5)
+						local raw=if first==request.position.line then string.sub(line,open) else GetText(document,first,open,request.position.line,#line+1)
+						local _,_,_,_,_,fresh=ScanAST(raw,1,1)
+						local body=fresh[16]
+						if type(body)~="string" or fresh[18]~=name then continue end
+						text=body
+					end
+				end
+			end
+			local cursor=lines[localLine]+request.position.character-column
+			if cursor<1 or cursor>#text+1 then continue end
+			if cursor==1 and first==request.position.line and string.sub(before,-3)=="&<>" then continue end
 			if type(name)~="string" or name=="" then return true end
 			if not hasCodes then
 				--#func<Inline>(GetCodes;document=document;ast=ast;definitions=definitions;codes=codes)
@@ -5056,8 +5122,27 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 		end
 		--Metadata name completion is restricted to real directive markers.
 		local comment=string.find(before,"%-%-#") or string.find(before,"%-%-%[=*%[#")
+		local owner,shift=0,0
+		if not comment and string.find(before,"&<",1,true) then
+			--A multiline #func can bind its provider on the argument's closing line.
+			for p=4,4+(buffer.readu32(ast,0)-1)*25,25 do
+				local first=buffer.readu32(ast,p+1)
+				if first>=request.position.line then break end
+				local last=buffer.readu32(ast,p+13)
+				if last~=0 and last<request.position.line then continue end
+				local token=buffer.readu8(ast,p)
+				if token~=7 and token~=1 then continue end
+				local raw=GetText(document,first,buffer.readu32(ast,p+5),request.position.line,request.position.character)
+				if not string.find(raw,"^%-%-%[=*%[#func[ \t]*<") and not string.find(raw,"^%-%-#func[ \t]*<") then return false end
+				owner,shift=p,#raw-#before
+				before=raw
+				comment=1
+				break
+			end
+		end
 		if not comment then return false end
-		local _,wordEnd=string.find(before,"#[%a_]+",comment)
+		local _,wordEnd,directive=string.find(before,"#([%a_]+)",comment)
+		if directive~="header" and directive~="copy" and directive~="func" and directive~="live" then return false end
 		--#func<Inline>(ReadName;source=before;offset=(wordEnd or 0)+1;first=rootNameStart;last=rootNameEnd)
 		local _,rootNameStart=string.find(before,"^[ \t]*<",(wordEnd or 0)+1)
 		local rootNameEnd:number?=nil
@@ -5081,6 +5166,14 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 		local binding:number?=nil
 		local kind,prefix=1,2
 		local search=rootNameEnd+1
+		if directive=="func" then
+			local _,opening=string.find(before,"^[ \t]*%(",search)
+			if opening then
+				local ending=MacroArgumentEnd(before,opening,nil)
+				if not ending then return false end
+				search=ending+1
+			end
+		end
 		while true do
 			local first,last=string.find(before,"[&:]<",search)
 			if not first then break end
@@ -5103,17 +5196,18 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 				end
 			end
 			--\func
-			if not bindingLast then
+			if not bindingLast or bindingLast==#before and bindingLast==first+2 then
 				if string.byte(before,first)==38 then binding=first;break end
 				if string.byte(before,first-1)==58 then binding=first-1;kind=2;prefix=3;break end
 			end
 			search=(bindingLast or last::number)+1
 		end
-		if not binding then return false end
+		if not binding or binding<=shift then return false end
+		binding-=shift
 		local marker=string.sub(before,comment)
-		if kind==2 and string.find(marker,"#func",1,true) then return true end
-		if not string.find(marker,"^%-%-#header") and not string.find(marker,"^%-%-#func") and not string.find(marker,"^%-%-%[=*%[#func") then return false end
+		if kind==2 and (directive=="func" or directive=="live" and rootNameEnd~=(rootNameStart::number)+1) then return true end
 		for p=4,4+(buffer.readu32(ast,0)-1)*25,25 do
+			if p==owner then continue end
 			local first,last=buffer.readu32(ast,p+1),buffer.readu32(ast,p+13)
 			if first>request.position.line then break end
 			local open,close=buffer.readu32(ast,p+5),buffer.readu32(ast,p+21)
@@ -5150,7 +5244,7 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 			hasCodes=true
 		end
 		local localNames=codes[kind]
-		local line=GetLine(document,request.position.line)
+
 		--#func<Inline>(ReadName;source=line;offset=(binding::number)+prefix-1;first=bindingFirst;last=closing)
 		local _,bindingFirst=string.find(line,"^[ \t]*<",(binding::number)+prefix-1)
 		local closing:number?=nil
@@ -5211,7 +5305,7 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 		local suppressMacros=synced==scopes or type(synced)=="string"
 		local order=if document then macroOrders[document] else nil
 		local count=0
-		local replay=document~=nil and (order==nil or macroFunctionsSeen[document]~=functionValues)
+		local replay=document~=nil and (scopes[0]==2 or order==nil or macroFunctionsSeen[document]~=functionValues)
 		for i=1,if document then buffer.readu32(ast,0) else 0 do
 			local slot=i*16
 			if scopes[slot+4]~=1 or scopes[slot+8]=="" then continue end
@@ -5356,7 +5450,7 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 				if macro and suppressMacros then success=true;rows=nil
 				elseif macro then
 					local output:unknown
-					success,output,rows=pcall(RunMacro,name,if scopes[slot+5]==0 then nil else text,headerValues,functionValues,document,buffer.readu32(ast,p+1),nil,macroIndex,false,environment,globalCalls,localCalls)
+					success,output,rows=pcall(RunMacro,name,if scopes[slot+5]==0 then nil else text,headerValues,functionValues,document,buffer.readu32(ast,p+1),ast,p,ordinal,macroIndex,false,environment,globalCalls,localCalls)
 					if not success then rows=output end
 				else success,rows=pcall(run::LinterRun,text) end
 				if document and (AnalysisDirty[document] or not AST_[document]) then return end
@@ -5432,6 +5526,7 @@ table.insert(@diagnostics@,{range={start={line=bindingLine,character=bindingChar
 					lintTexts[document][index]=nil;lintResults[document][index]=nil;lintCodes[document][index]=nil;lintNames[document][index]=nil;lintOwners[document][index]=nil;lintRevisions[document][index]=nil;lintHeaders[document][index]=nil
 				end
 			end
+			if scopes[0]==2 then scopes[0]=1 end
 			macroOrders[document]=nextOrder;macroFunctionsSeen[document]=functionValues
 		end
 	end
