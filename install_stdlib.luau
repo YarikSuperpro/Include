@@ -105,6 +105,8 @@ local lex=function(text:string):{Token}
 		local _,finish=string.find(text,"]"..level.."]",open+#level+2,true)
 		return finish or #text
 	end
+	--One brace depth for every interpolation that is open.
+	local braces:{number}={}
 	while position<=#text do
 		local char:string=string.sub(text,position,position)
 		if string.match(char,"%s") then
@@ -116,13 +118,28 @@ local lex=function(text:string):{Token}
 		if string.sub(text,position,position+1)=="--" then
 			kind="comment"
 			last=longEnd(position+2) or ((string.find(text,"\n",position,true) or #text+1)-1)
-		elseif char=="\"" or char=="'" or char=="`" then
+		elseif char=="`" or char=="}" and braces[#braces]==0 then
+			--The text between expressions.What follows one is a "chunk",so it never reads as a call argument.
+			if char=="}" then kind="chunk";table.remove(braces) else kind="string" end
+			local scan:number=position+1
+			while scan<=#text do
+				local found:string=string.sub(text,scan,scan)
+				if found=="\\" then
+					scan=if string.sub(text,scan+1,scan+2)=="u{" then (string.find(text,"}",scan+3,true) or #text)+1 else scan+2
+					continue
+				end
+				if found=="{" then table.insert(braces,0) break end
+				if found=="`" then break end
+				scan+=1
+			end
+			last=math.min(scan,#text)
+		elseif char=="\"" or char=="'" then
 			kind="string"
 			local scan:number=position+1
 			while scan<=#text do
 				local found:string=string.sub(text,scan,scan)
 				if found=="\\" then scan+=2 continue end
-				if found==char or found=="\n" and char~="`" then break end
+				if found==char or found=="\n" then break end
 				scan+=1
 			end
 			last=math.min(scan,#text)
@@ -138,6 +155,9 @@ local lex=function(text:string):{Token}
 			local _,finish=string.find(text,"^[%w_%.]+",position)
 			last=finish::number
 		else
+			if braces[#braces] then
+				if char=="{" then braces[#braces]+=1 elseif char=="}" then braces[#braces]-=1 end
+			end
 			for _,symbol in SYMBOLS do
 				if string.sub(text,position,position+#symbol-1)==symbol then last=position+#symbol-1 break end
 			end
@@ -279,6 +299,8 @@ return function(value:string?,headers:{[string]:string},local_headers:{[string]:
 		local before:number=step(index,-1)
 		local token:Token?=tokens[before]
 		if not token or STATEMENT_WORDS[token.text] then return true end
+		--Right after the "{" of an interpolation is an expression.
+		if (token.kind=="string" or token.kind=="chunk") and string.sub(token.text,-1)=="{" then return false end
 		if token.line==tokens[index].line or OPERATOR_WORDS[token.text] then return false end
 		return token.kind~="symbol" or token.text==")" or token.text=="]" or token.text=="}"
 	end
@@ -449,8 +471,9 @@ return function(value:string?,headers:{[string]:string},local_headers:{[string]:
 		end
 
 		--Our own parentheses from an earlier pass are rebuilt,not nested.
-		local first:number,last:number=token.first,tokens[after-1].last
-		if previous=="(" and anchor and word(after)==")" then
+		local first:number,last:number=token.first,tokens[step(after,-1)].last
+		--Only a pair with no comment inside can be one of ours.
+		if word(current-1)=="(" and step(after,-1)==after-1 and anchor and word(after)==")" then
 			local beyond:string=word(step(after,1))
 			if beyond=="." or beyond=="[" or beyond==":" or beyond=="(" or beyond=="<" or beyond=="<=" then
 				current=step(current,-1)
@@ -480,6 +503,45 @@ return function(value:string?,headers:{[string]:string},local_headers:{[string]:
 			end
 		end
 		index=after
+	end
+
+	--Tags are by name,not by scope,so a tagged name must not be declared again.Lint only.
+	local declared:{number}={}
+	for at,token in tokens do
+		if token.text=="for" or token.text=="local" and word(step(at,1))~="function" then
+			local name:number=step(at,1)
+			while tokens[name] and tokens[name].kind=="name" do
+				table.insert(declared,name)
+				local after:number=step(name,1)
+				if word(after)==":" then after=skipType(step(after,1)) end
+				if word(after)~="," then break end
+				name=step(after,1)
+			end
+		elseif token.text=="function" then
+			local scan:number=step(at,1)
+			if word(step(at,-1))=="local" then table.insert(declared,scan) end
+			while tokens[scan] and word(scan)~="(" do
+				scan=if word(scan)=="<" then skipPair(scan) else step(scan,1)
+			end
+			scan=step(scan,1)
+			while tokens[scan] and word(scan)~=")" do
+				if tokens[scan].kind=="name" then table.insert(declared,scan) end
+				scan=step(scan,1)
+				if word(scan)==":" then scan=skipType(step(scan,1)) end
+				if word(scan)=="," then scan=step(scan,1) end
+			end
+		end
+	end
+	local tagged:{[string]:string}={}
+	for _,at in declared do
+		tagged[word(at)]=tagged[word(at)] or anchorName(tokens[at+1])
+	end
+	for _,at in declared do
+		local structName:string?=tagged[word(at)]
+		if structName and anchorName(tokens[at+1])~=structName then
+			table.insert(rows,{tokens[at].first,tokens[at].last,Enum.Severity.Error,
+				word(at).." is tagged "..structName.."_struct in this region:use another name"})
+		end
 	end
 
 	local lint:{any}?=if #rows>0 then rows else nil
